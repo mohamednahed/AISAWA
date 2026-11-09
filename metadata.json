@@ -1,0 +1,6 @@
+{
+  "name": "AISAWA Security Auditor",
+  "description": "Security findings and code audit workspace for Python and JavaScript, written for developers.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
