@@ -665,17 +665,34 @@ applyLang();
 show(location.hash.slice(1) || "landing");
 
 const menuBtn = document.getElementById("menuBtn");
+const sideCloseBtn = document.getElementById("sideCloseBtn");
 const scrim = document.querySelector(".scrim");
 
-menuBtn?.addEventListener("click", () => {
-  document.body.classList.toggle("nav-open");
-  menuBtn.setAttribute(
-    "aria-expanded",
-    document.body.classList.contains("nav-open")
-  );
-});
-
-scrim?.addEventListener("click", () => {
+function closeSidebar() {
   document.body.classList.remove("nav-open");
   menuBtn?.setAttribute("aria-expanded", "false");
+}
+
+function toggleSidebar() {
+  const isOpen = document.body.classList.toggle("nav-open");
+  menuBtn?.setAttribute("aria-expanded", isOpen ? "true" : "false");
+}
+
+menuBtn?.addEventListener("click", (e) => {
+  e.stopPropagation();
+  toggleSidebar();
+});
+
+sideCloseBtn?.addEventListener("click", (e) => {
+  e.stopPropagation();
+  closeSidebar();
+});
+
+scrim?.addEventListener("click", closeSidebar);
+
+// Close sidebar on pressing Escape
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && document.body.classList.contains("nav-open")) {
+    closeSidebar();
+  }
 });

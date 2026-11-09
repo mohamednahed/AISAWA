@@ -171,8 +171,11 @@
   </section>
 
   <div class="shell" id="shell" hidden>
-    <aside class="side">
-      <button class="brand" data-go="dashboard"><span class="word">AISAWA</span></button>
+    <aside class="side" id="sidebar">
+      <div class="side-header">
+        <button class="brand" data-go="dashboard"><span class="word">AISAWA</span></button>
+        <button class="icon-btn side-close-btn" id="sideCloseBtn" aria-label="Close sidebar" title="Close sidebar">✕</button>
+      </div>
       <button class="nav-link" data-go="dashboard"><svg class="ico"><use href="#i-grid"/></svg><span data-i18n="nav.dashboard">Dashboard</span></button>
       <button class="nav-link" data-go="new-scan"><svg class="ico"><use href="#i-scan"/></svg><span data-i18n="nav.newScan">New scan</span></button>
       <button class="nav-link" data-go="report"><svg class="ico"><use href="#i-file"/></svg><span data-i18n="nav.reports">Reports</span></button>
