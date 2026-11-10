@@ -41,7 +41,10 @@
     <div class="ambient-glow ambient-bottom" aria-hidden="true"></div>
 
     <header class="nav modern-nav">
-      <button class="brand" data-go="landing"><span class="word">AISAWA</span><span class="brand-sub" data-i18n="brand.sub">Auditor</span></button>
+      <button class="brand brand-nav-hero" data-go="landing" aria-label="AISAWA">
+        <img src="/logo.svg" alt="AISAWA Logo" class="nav-logo-img">
+        <span class="word">AISAWA</span><span class="brand-sub" data-i18n="brand.sub">Auditor</span>
+      </button>
       <nav class="nav-links">
         <button data-scroll="capabilities" data-i18n="nav.features">Features</button>
         <button data-scroll="method" data-i18n="nav.method">Method</button>
@@ -61,6 +64,13 @@
 
     <!-- HERO SECTION -->
     <div class="wrap hero-pro">
+      <!-- Prominent Hero Logo -->
+      <div class="hero-logo-box" data-go="landing" title="AISAWA Security Auditor">
+        <div class="hero-logo-circle">
+          <img src="/logo.svg" alt="AISAWA Security Auditor" class="hero-main-logo">
+        </div>
+      </div>
+
       <div class="hero-chip-banner">
         <span class="pulse-indicator" aria-hidden="true"></span>
         <span class="hero-chip-kicker" data-i18n="hero.kicker">University of Palestine</span>
@@ -366,7 +376,10 @@ cursor.execute(query, (username,))</code>
     <!-- FOOTER -->
     <footer class="foot foot-pro">
       <div class="foot-col-brand">
-        <div class="brand"><span class="word">AISAWA</span><span class="brand-sub">Auditor</span></div>
+        <div class="brand foot-brand">
+          <img src="/logo.svg" alt="AISAWA Logo" class="foot-logo-img">
+          <span class="word">AISAWA</span><span class="brand-sub">Auditor</span>
+        </div>
         <p class="foot-desc">Security findings and code audit workspace for Python and JavaScript, written for developers.</p>
       </div>
       <div class="foot-col-links">
@@ -381,7 +394,10 @@ cursor.execute(query, (username,))</code>
 
   <section class="auth-screen" data-screen="login" hidden>
     <header class="nav">
-      <button class="brand" data-go="landing"><span class="word">AISAWA</span><span class="brand-sub" data-i18n="brand.sub">Auditor</span></button>
+      <button class="brand" data-go="landing">
+        <img src="/logo.svg" alt="AISAWA Logo" class="nav-logo-img">
+        <span class="word">AISAWA</span><span class="brand-sub" data-i18n="brand.sub">Auditor</span>
+      </button>
       <span class="nav-spacer"></span>
       <button class="lang-toggle-btn" type="button" data-lang-toggle aria-label="Switch language" title="Switch language">
         <span class="lang-text">ع</span>
@@ -391,7 +407,7 @@ cursor.execute(query, (username,))</code>
     <div class="auth-main">
       <form class="auth-card" id="login-form">
         <div class="auth-logo-badge" data-go="landing" role="button" aria-label="AISAWA Logo">
-          <img src="/logo.png" alt="AISAWA" class="auth-logo-img">
+          <img src="/logo.svg" alt="AISAWA" class="auth-logo-img">
         </div>
         <h1 data-i18n="auth.loginTitle">Welcome back</h1>
         <p class="hint" data-i18n="auth.loginHint">Sign in to the workspace.</p>
@@ -407,7 +423,10 @@ cursor.execute(query, (username,))</code>
 
   <section class="auth-screen" data-screen="signup" hidden>
     <header class="nav">
-      <button class="brand" data-go="landing"><span class="word">AISAWA</span><span class="brand-sub" data-i18n="brand.sub">Auditor</span></button>
+      <button class="brand" data-go="landing">
+        <img src="/logo.svg" alt="AISAWA Logo" class="nav-logo-img">
+        <span class="word">AISAWA</span><span class="brand-sub" data-i18n="brand.sub">Auditor</span>
+      </button>
       <span class="nav-spacer"></span>
       <button class="lang-toggle-btn" type="button" data-lang-toggle aria-label="Switch language" title="Switch language">
         <span class="lang-text">ع</span>
@@ -417,7 +436,7 @@ cursor.execute(query, (username,))</code>
     <div class="auth-main">
       <form class="auth-card" id="signup-form">
         <div class="auth-logo-badge" data-go="landing" role="button" aria-label="AISAWA Logo">
-          <img src="/logo.png" alt="AISAWA" class="auth-logo-img">
+          <img src="/logo.svg" alt="AISAWA" class="auth-logo-img">
         </div>
         <h1 data-i18n="auth.signupTitle">Create an account</h1>
         <p class="hint" data-i18n="auth.signupHint">It opens the same workspace.</p>
@@ -436,7 +455,10 @@ cursor.execute(query, (username,))</code>
   <div class="shell" id="shell" hidden>
     <aside class="side" id="sidebar">
       <div class="side-header">
-        <button class="brand" data-go="dashboard"><span class="word">AISAWA</span></button>
+        <button class="brand side-brand" data-go="dashboard">
+          <img src="/logo.svg" alt="AISAWA Logo" class="side-logo-img">
+          <span class="word">AISAWA</span>
+        </button>
         <button class="icon-btn side-close-btn" id="sideCloseBtn" aria-label="Close sidebar" title="Close sidebar">✕</button>
       </div>
       <button class="nav-link" data-go="dashboard"><svg class="ico"><use href="#i-grid"/></svg><span data-i18n="nav.dashboard">Dashboard</span></button>
@@ -455,7 +477,7 @@ cursor.execute(query, (username,))</code>
       <header class="topbar">
         <button class="icon-btn menu-btn" id="menuBtn" aria-label="Open sidebar" aria-expanded="false"></button>
         <button class="topbar-logo-btn" data-go="dashboard" aria-label="AISAWA" title="AISAWA">
-          <img src="/logo.png" alt="AISAWA Logo" class="topbar-logo-img">
+          <img src="/logo.svg" alt="AISAWA Logo" class="topbar-logo-img">
         </button>
         <strong id="crumb">Dashboard</strong>
         <input class="search" type="search" data-i18n-ph="search.ph" data-i18n-aria="search.aria" placeholder="Search reports" aria-label="Search reports">
