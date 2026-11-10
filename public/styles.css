@@ -212,7 +212,16 @@ button { cursor: pointer; }
 .word { font-weight: 700; letter-spacing: 0.1em; font-size: 15px; }
 html[lang="ar"] .word { letter-spacing: 0.04em; }
 .brand-sub { color: var(--muted); font-size: 13.5px; font-weight: 400; padding-inline-start: 10px; border-inline-start: 1px solid var(--line); }
-.nav-links { display: flex; gap: 22px; }
+.nav-links {
+  display: flex;
+  gap: 24px;
+  align-items: center;
+  direction: ltr !important;
+}
+.nav-links button {
+  cursor: pointer;
+  font-weight: 500;
+}
 .nav-spacer { flex: 1; }
 .lang-toggle-btn {
   width: 38px;
@@ -701,7 +710,10 @@ html[dir="rtl"] .btn-pro-hero:hover .ico-arrow {
 
 /* Section Lead */
 .section-lead {
-  margin-bottom: 32px;
+  text-align: center;
+  margin-bottom: 36px;
+  max-width: 700px;
+  margin-inline: auto;
 }
 .section-tag {
   display: inline-block;
@@ -710,10 +722,21 @@ html[dir="rtl"] .btn-pro-hero:hover .ico-arrow {
   text-transform: uppercase;
   letter-spacing: 0.08em;
   color: var(--accent);
-  margin-bottom: 6px;
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
+  border: 1px solid color-mix(in srgb, var(--accent) 24%, transparent);
+  padding: 4px 14px;
+  border-radius: 999px;
+  margin-bottom: 10px;
 }
 html[lang="ar"] .section-tag {
   letter-spacing: 0;
+}
+.section-lead h2 {
+  margin: 6px auto 10px;
+}
+.section-lead .sub {
+  margin: 0 auto;
+  max-width: 620px;
 }
 
 /* Cards Pro */
