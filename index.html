@@ -35,84 +35,347 @@
     </symbol>
   </svg>
 
-  <section data-screen="landing">
-    <header class="nav">
+  <section data-screen="landing" class="landing-experience">
+    <!-- Ambient mesh lighting elements -->
+    <div class="ambient-glow ambient-top" aria-hidden="true"></div>
+    <div class="ambient-glow ambient-bottom" aria-hidden="true"></div>
+
+    <header class="nav modern-nav">
       <button class="brand" data-go="landing"><span class="word">AISAWA</span><span class="brand-sub" data-i18n="brand.sub">Auditor</span></button>
       <nav class="nav-links">
         <button data-scroll="capabilities" data-i18n="nav.features">Features</button>
         <button data-scroll="method" data-i18n="nav.method">Method</button>
+        <button data-scroll="architecture" data-i18n="nav.arch">Architecture</button>
         <button data-scroll="about" data-i18n="nav.about">About</button>
       </nav>
       <span class="nav-spacer"></span>
+      <div class="nav-actions-cluster">
         <button class="lang-toggle-btn" type="button" data-lang-toggle aria-label="Switch language" title="Switch language">
           <span class="lang-text">ع</span>
         </button>
         <button class="icon-btn theme-toggle" type="button" data-theme-toggle aria-label="Switch to dark mode" title="Switch to dark mode"><svg class="ico"><use href="#i-moon"/></svg></button>
         <button class="linkish" data-go="login" data-i18n="nav.login">Log in</button>
-        <button class="btn small" data-go="signup" data-i18n="nav.signup">Sign up</button>
+        <button class="btn small btn-pro-primary" data-go="signup" data-i18n="nav.signup">Sign up</button>
       </div>
     </header>
 
-    <div class="wrap hero">
-      <p class="kicker" data-i18n="hero.kicker">University of Palestine</p>
-      <h1 class="display" data-i18n="hero.title">Security findings, written so a developer can act.</h1>
-      <p class="lede" data-i18n="hero.lede">The auditor reads Python and JavaScript the account owner supplies, then explains the result and a safer shape for the code.</p>
-      <div class="hero-actions">
-        <button class="btn" data-go="login" data-i18n="hero.primary">Start a scan</button>
-        <button class="btn ghost" data-go="dashboard" data-i18n="hero.secondary">View the workspace</button>
+    <!-- HERO SECTION -->
+    <div class="wrap hero-pro">
+      <div class="hero-chip-banner">
+        <span class="pulse-indicator" aria-hidden="true"></span>
+        <span class="hero-chip-kicker" data-i18n="hero.kicker">University of Palestine</span>
+        <span class="hero-chip-sep" aria-hidden="true">·</span>
+        <span class="hero-chip-highlight" data-i18n="hero.tagline">Static Code Security Intelligence</span>
       </div>
-    </div>
 
-    <div class="wrap">
-      <div class="window">
-        <div class="window-bar"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><span data-i18n="preview.bar">Security report · api.example.com</span></div>
-        <div class="window-body">
-          <table>
-            <thead><tr><th data-i18n="col.finding">Finding</th><th data-i18n="col.category">Category</th><th data-i18n="col.severity">Severity</th></tr></thead>
-            <tbody>
-              <tr><td data-i18n="find.sqli">SQL injection on login</td><td>SQLi</td><td><span class="badge critical" data-i18n="sev.critical">Critical</span></td></tr>
-              <tr><td data-i18n="find.xss">Script reflected in search</td><td>XSS</td><td><span class="badge high" data-i18n="sev.high">High</span></td></tr>
-              <tr><td data-i18n="find.csrf">State-changing request without a check</td><td>CSRF</td><td><span class="badge medium" data-i18n="sev.medium">Medium</span></td></tr>
-            </tbody>
-          </table>
+      <h1 class="display hero-headline" data-i18n="hero.title">Security findings, written so a developer can act.</h1>
+      <p class="lede hero-subheadline" data-i18n="hero.lede">The auditor reads Python and JavaScript the account owner supplies, then explains the result and a safer shape for the code.</p>
+
+      <div class="hero-actions hero-actions-pro">
+        <button class="btn btn-pro-hero" data-go="new-scan">
+          <span data-i18n="hero.primary">Start a scan</span>
+          <svg class="ico-arrow" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M3 10a.75.75 0 01.75-.75h10.638L10.23 5.29a.75.75 0 111.04-1.08l5.5 5.25a.75.75 0 010 1.08l-5.5 5.25a.75.75 0 11-1.04-1.08l4.158-3.96H3.75A.75.75 0 013 10z" clip-rule="evenodd"/></svg>
+        </button>
+        <button class="btn ghost btn-pro-secondary" data-go="dashboard">
+          <svg class="ico" style="margin-inline-end:6px;"><use href="#i-grid"/></svg>
+          <span data-i18n="hero.secondary">View the workspace</span>
+        </button>
+      </div>
+
+      <!-- Live metrics strip -->
+      <div class="hero-metric-strip">
+        <div class="metric-cell">
+          <strong>100%</strong>
+          <span data-i18n="hero.m1">Static & Zero-Penetration</span>
+        </div>
+        <div class="metric-divider" aria-hidden="true"></div>
+        <div class="metric-cell">
+          <strong>Python & JS</strong>
+          <span data-i18n="hero.m2">Dual Language Engine</span>
+        </div>
+        <div class="metric-divider" aria-hidden="true"></div>
+        <div class="metric-cell">
+          <strong>OWASP Top 3</strong>
+          <span data-i18n="hero.m3">SQLi · XSS · CSRF</span>
         </div>
       </div>
     </div>
 
+    <!-- INTERACTIVE AUDIT PREVIEW WINDOW -->
+    <div class="wrap preview-section">
+      <div class="window window-pro">
+        <div class="window-bar">
+          <div class="window-actions">
+            <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
+          </div>
+          <div class="window-tab-pill">
+            <svg class="ico-small" viewBox="0 0 16 16" fill="currentColor"><path d="M8 1a7 7 0 100 14A7 7 0 008 1zm0 1.5a5.5 5.5 0 110 11 5.5 5.5 0 010-11z"/></svg>
+            <span data-i18n="preview.bar">Security report · api.example.com</span>
+          </div>
+          <div class="window-meta-right">
+            <span class="live-status"><i class="pulse-green"></i> 3 Issues Flagged</span>
+          </div>
+        </div>
+
+        <div class="window-workbench">
+          <!-- Split preview: Findings table + Code comparison -->
+          <div class="workbench-table-side">
+            <div class="table-pane-header">
+              <span class="pane-title" data-i18n="report.table">Prioritized findings</span>
+              <span class="pane-tag">Static AST scan</span>
+            </div>
+            <table>
+              <thead>
+                <tr>
+                  <th data-i18n="col.finding">Finding</th>
+                  <th data-i18n="col.category">Category</th>
+                  <th data-i18n="col.severity">Severity</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr class="clickable active-row" data-go="vulnerability">
+                  <td>
+                    <strong>SQL injection on login</strong>
+                    <small>login.py : line 42</small>
+                  </td>
+                  <td>SQLi</td>
+                  <td><span class="badge critical" data-i18n="sev.critical">Critical</span></td>
+                </tr>
+                <tr class="clickable" data-go="vulnerability">
+                  <td>
+                    <strong>Script reflected in search</strong>
+                    <small>search.js : line 18</small>
+                  </td>
+                  <td>XSS</td>
+                  <td><span class="badge high" data-i18n="sev.high">High</span></td>
+                </tr>
+                <tr class="clickable" data-go="vulnerability">
+                  <td>
+                    <strong>State-changing request without a check</strong>
+                    <small>profile.py : line 89</small>
+                  </td>
+                  <td>CSRF</td>
+                  <td><span class="badge medium" data-i18n="sev.medium">Medium</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="workbench-code-side">
+            <div class="code-pane-header">
+              <span class="pane-file">login.py · Parameterized Fix</span>
+              <button class="btn tiny-badge-btn" data-go="vulnerability" data-i18n="vuln.ask">Inspect</button>
+            </div>
+            <div class="code-diff-preview">
+              <div class="diff-block diff-bad">
+                <span class="diff-label">Vulnerable Shape</span>
+                <code>query = "SELECT id FROM users WHERE name = '" + username + "'"</code>
+              </div>
+              <div class="diff-block diff-good">
+                <span class="diff-label">Recommended Fix (Safe)</span>
+                <code>query = "SELECT id FROM users WHERE name = ?"
+cursor.execute(query, (username,))</code>
+              </div>
+            </div>
+            <div class="workbench-footer-note">
+              <span>According to language standard library guidelines</span>
+              <button class="linkish-arrow" data-go="dashboard">Open Workspace →</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CORE WORKSPACE CAPABILITIES -->
     <section class="wrap section" id="capabilities">
-      <h2 data-i18n="cap.title">What the workspace holds</h2>
-      <p class="sub" data-i18n="cap.sub">Four parts of the same audit, from the file to the report.</p>
-      <div class="cards">
-        <article class="card-plain"><span class="index">01</span><h3 data-i18n="cap.1.t">Scan</h3><p data-i18n="cap.1.d">An address, a project file, or a pasted fragment.</p></article>
-        <article class="card-plain"><span class="index">02</span><h3 data-i18n="cap.2.t">Explain</h3><p data-i18n="cap.2.d">A short note on what the finding is and why it matters.</p></article>
-        <article class="card-plain"><span class="index">03</span><h3 data-i18n="cap.3.t">Correct</h3><p data-i18n="cap.3.d">The current shape beside a safer one.</p></article>
-        <article class="card-plain"><span class="index">04</span><h3 data-i18n="cap.4.t">Report</h3><p data-i18n="cap.4.d">Severity, category, and a record you can reopen.</p></article>
+      <div class="section-lead">
+        <span class="section-tag" data-i18n="nav.features">Features</span>
+        <h2 data-i18n="cap.title">What the workspace holds</h2>
+        <p class="sub" data-i18n="cap.sub">Four parts of the same audit, from the file to the report.</p>
+      </div>
+      <div class="cards-pro">
+        <article class="card-pro">
+          <div class="card-icon-halo">
+            <svg class="ico"><use href="#i-scan"/></svg>
+          </div>
+          <div class="card-header-line">
+            <span class="index">01</span>
+            <span class="card-badge-quiet">Input</span>
+          </div>
+          <h3 data-i18n="cap.1.t">Scan</h3>
+          <p data-i18n="cap.1.d">An address, a project file, or a pasted fragment.</p>
+          <div class="card-footer-visual">
+            <span class="code-tag">URL</span>
+            <span class="code-tag">Files</span>
+            <span class="code-tag">Snippet</span>
+          </div>
+        </article>
+
+        <article class="card-pro">
+          <div class="card-icon-halo">
+            <svg class="ico"><use href="#i-chat"/></svg>
+          </div>
+          <div class="card-header-line">
+            <span class="index">02</span>
+            <span class="card-badge-quiet">Analysis</span>
+          </div>
+          <h3 data-i18n="cap.2.t">Explain</h3>
+          <p data-i18n="cap.2.d">A short note on what the finding is and why it matters.</p>
+          <div class="card-footer-visual">
+            <span class="plain-pill">Impact analysis</span>
+            <span class="plain-pill">OWASP rule</span>
+          </div>
+        </article>
+
+        <article class="card-pro">
+          <div class="card-icon-halo">
+            <svg class="ico"><use href="#i-file"/></svg>
+          </div>
+          <div class="card-header-line">
+            <span class="index">03</span>
+            <span class="card-badge-quiet">Remediation</span>
+          </div>
+          <h3 data-i18n="cap.3.t">Correct</h3>
+          <p data-i18n="cap.3.d">The current shape beside a safer one.</p>
+          <div class="card-footer-visual">
+            <span class="code-tag diff-green">+ Safe Code</span>
+            <span class="code-tag diff-red">- Insecure</span>
+          </div>
+        </article>
+
+        <article class="card-pro">
+          <div class="card-icon-halo">
+            <svg class="ico"><use href="#i-grid"/></svg>
+          </div>
+          <div class="card-header-line">
+            <span class="index">04</span>
+            <span class="card-badge-quiet">Audit Trail</span>
+          </div>
+          <h3 data-i18n="cap.4.t">Report</h3>
+          <p data-i18n="cap.4.d">Severity, category, and a record you can reopen.</p>
+          <div class="card-footer-visual">
+            <span class="plain-pill">PDF Export</span>
+            <span class="plain-pill">Prioritized Log</span>
+          </div>
+        </article>
       </div>
     </section>
 
+    <!-- METHOD & VERIFICATION WORKFLOW -->
     <section class="wrap section" id="method">
-      <h2 data-i18n="method.title">How a scan is shown</h2>
-      <p class="sub" data-i18n="method.sub">Static review only. Live penetration testing is outside this project.</p>
-      <div class="steps">
-        <article class="step"><div class="step-no">01</div><h3 data-i18n="step.1.t">Collect</h3><p data-i18n="step.1.d">The owner submits code they are allowed to review.</p></article>
-        <article class="step"><div class="step-no">02</div><h3 data-i18n="step.2.t">Read</h3><p data-i18n="step.2.d">SQL injection, XSS, and CSRF are named in plain language.</p></article>
-        <article class="step"><div class="step-no">03</div><h3 data-i18n="step.3.t">Rank</h3><p data-i18n="step.3.d">The report puts the serious items first.</p></article>
+      <div class="section-lead">
+        <span class="section-tag" data-i18n="nav.method">Method</span>
+        <h2 data-i18n="method.title">How a scan is shown</h2>
+        <p class="sub" data-i18n="method.sub">Static review only. Live penetration testing is outside this project.</p>
+      </div>
+      <div class="steps-pro">
+        <article class="step-card">
+          <div class="step-card-num">01</div>
+          <div class="step-card-body">
+            <h3 data-i18n="step.1.t">Collect</h3>
+            <p data-i18n="step.1.d">The owner submits code they are allowed to review.</p>
+            <ul class="step-bullets">
+              <li>Direct file drag & drop</li>
+              <li>Encrypted in-browser ingestion</li>
+            </ul>
+          </div>
+        </article>
+
+        <article class="step-card">
+          <div class="step-card-num">02</div>
+          <div class="step-card-body">
+            <h3 data-i18n="step.2.t">Read</h3>
+            <p data-i18n="step.2.d">SQL injection, XSS, and CSRF are named in plain language.</p>
+            <ul class="step-bullets">
+              <li>Contextual syntax validation</li>
+              <li>Plain-language vulnerability breakdown</li>
+            </ul>
+          </div>
+        </article>
+
+        <article class="step-card">
+          <div class="step-card-num">03</div>
+          <div class="step-card-body">
+            <h3 data-i18n="step.3.t">Rank</h3>
+            <p data-i18n="step.3.d">The report puts the serious items first.</p>
+            <ul class="step-bullets">
+              <li>CVSS risk prioritization</li>
+              <li>Immediate patch preview</li>
+            </ul>
+          </div>
+        </article>
       </div>
     </section>
 
+    <!-- ARCHITECTURE / METHODOLOGY HIGHLIGHTS -->
+    <section class="wrap section" id="architecture">
+      <div class="arch-box">
+        <div class="arch-copy">
+          <span class="section-tag">Standardization</span>
+          <h2 data-i18n="arch.title">Engineered for Developer Velocity</h2>
+          <p class="sub" data-i18n="arch.sub">Built according to the graduation project guidelines at the University of Palestine. Designed with zero telemetry, zero unconsented network probes, and full static code security validation.</p>
+          <div class="arch-points">
+            <div class="arch-point">
+              <strong>Python 3.12+ & ECMAScript</strong>
+              <p>Supports modern syntax structures, asynchronous routes, and framework idioms.</p>
+            </div>
+            <div class="arch-point">
+              <strong>Offline & Static Resilience</strong>
+              <p>All AST and pattern scans run securely without sending raw code over open sockets.</p>
+            </div>
+          </div>
+        </div>
+        <div class="arch-widget">
+          <div class="widget-metric-card">
+            <span class="widget-title">Engine Safety Matrix</span>
+            <div class="matrix-row">
+              <span>SQL Injection (SQLi)</span>
+              <strong class="tag-ok">Enforced</strong>
+            </div>
+            <div class="matrix-row">
+              <span>Cross-Site Scripting (XSS)</span>
+              <strong class="tag-ok">Enforced</strong>
+            </div>
+            <div class="matrix-row">
+              <span>Cross-Site Request Forgery</span>
+              <strong class="tag-ok">Enforced</strong>
+            </div>
+            <div class="matrix-row">
+              <span>Verbose Information Leak</span>
+              <strong class="tag-ok">Enforced</strong>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CALL TO ACTION BANNER -->
     <section class="wrap" id="about">
-      <div class="band">
-        <div>
+      <div class="band band-pro">
+        <div class="band-left">
+          <div class="band-pill-lead">University of Palestine · Academic Security Capstone</div>
           <h2 data-i18n="cta.title">Open a sample audit.</h2>
           <p data-i18n="cta.body">The numbers on the next screens are fixed, so you can judge the layout.</p>
         </div>
-        <button class="btn" data-go="dashboard" data-i18n="cta.btn">Enter</button>
+        <div class="band-right">
+          <button class="btn btn-band-main" data-go="dashboard" data-i18n="cta.btn">Enter Workspace</button>
+        </div>
       </div>
     </section>
 
-    <footer class="foot">
-      <span data-i18n="foot.left">AISAWA · University of Palestine</span>
-      <span data-i18n="foot.right">Layout preview</span>
+    <!-- FOOTER -->
+    <footer class="foot foot-pro">
+      <div class="foot-col-brand">
+        <div class="brand"><span class="word">AISAWA</span><span class="brand-sub">Auditor</span></div>
+        <p class="foot-desc">Security findings and code audit workspace for Python and JavaScript, written for developers.</p>
+      </div>
+      <div class="foot-col-links">
+        <span data-i18n="foot.left">AISAWA · University of Palestine</span>
+        <span class="sep-dot">·</span>
+        <span data-i18n="foot.right">Layout preview</span>
+        <span class="sep-dot">·</span>
+        <button class="tiny-link" data-go="dashboard">Workspace</button>
+      </div>
     </footer>
   </section>
 
