@@ -70,23 +70,71 @@ const STR = {
     "foot.member1": "Mohamed Nahed Allouh",
     "foot.member2": "Hatem Husam Abo Isshac",
     "foot.member3": "Sanad Mohammed Shath",
-    "auth.loginTitle": "Welcome back",
-    "auth.loginHint": "Sign in to the workspace.",
-    "auth.email": "Email",
+    "auth.backHome": "Back to home",
+    "auth.suHeading": "Secure Your Digital World",
+    "auth.suSub": "Take control of your website security with AI-powered vulnerability detection and intelligent security insights.",
+    "auth.suWhyTitle": "Why Choose Auditor AISAWA?",
+    "auth.b1.t": "AI-Powered Analysis",
+    "auth.b1.d": "Leverage artificial intelligence to identify potential security vulnerabilities.",
+    "auth.b2.t": "Smart Vulnerability Detection",
+    "auth.b2.d": "Discover common website security weaknesses.",
+    "auth.b3.t": "Detailed Security Reports",
+    "auth.b3.d": "Understand vulnerabilities and their potential risks.",
+    "auth.b4.t": "Actionable Recommendations",
+    "auth.b4.d": "Get practical suggestions to improve website security.",
+    "auth.loginHeading": "Welcome Back, Auditor!",
+    "auth.loginSub": "Your website security journey continues here. Access intelligent insights and keep your digital assets protected.",
+    "auth.loginToolkitTitle": "Your Security Toolkit",
+    "auth.tb1.t": "Intelligent Security Scanning",
+    "auth.tb1.d": "Analyze websites for potential vulnerabilities.",
+    "auth.tb2.t": "Comprehensive Reports",
+    "auth.tb2.d": "Review security findings in an organized dashboard.",
+    "auth.tb3.t": "Smart Recommendations",
+    "auth.tb3.d": "Improve your website security with AI-assisted guidance.",
+    "auth.suBrandSub": "AI-Powered Website Security Auditor",
+    "auth.loginBrandSub": "AI Security Platform",
+    "auth.signupTitle": "Create Your Account",
+    "auth.signupHint": "Join Auditor AISAWA and start securing your digital assets.",
+    "auth.loginTitle": "Welcome Back",
+    "auth.loginHint": "Sign in to access your security dashboard.",
+    "auth.name": "Full Name",
+    "auth.namePh": "Eng. Mohamed Allouh",
+    "auth.email": "Email Address",
     "auth.emailPh": "name@university.edu",
     "auth.password": "Password",
-    "auth.passPh": "Password",
-    "auth.show": "Show",
-    "auth.hide": "Hide",
-    "auth.submit": "Continue",
-    "auth.new": "New here?",
-    "auth.create": "Create an account",
-    "auth.signupTitle": "Create an account",
-    "auth.signupHint": "It opens the same workspace.",
-    "auth.name": "Full name",
-    "auth.namePh": "Your name",
-    "auth.signupSubmit": "Create account",
-    "auth.have": "Already registered?",
+    "auth.passPh": "Enter at least 8 characters",
+    "auth.confirmPass": "Confirm Password",
+    "auth.confirmPassPh": "Re-enter your password",
+    "auth.terms": "I agree to the Terms of Service and Privacy Policy.",
+    "auth.remember": "Remember Me",
+    "auth.forgot": "Forgot Password?",
+    "auth.signupSubmit": "Create Account",
+    "auth.loginSubmit": "Sign In",
+    "auth.have": "Already have an account?",
+    "auth.login": "Log in",
+    "auth.noAccount": "Don't have an account?",
+    "auth.create": "Create one",
+    "auth.resetTitle": "Reset Your Password",
+    "auth.resetSub": "Enter your registered email address and we will send you a secure recovery link.",
+    "auth.sendReset": "Send Recovery Link",
+    "auth.backLogin": "Back to Sign In",
+    "auth.resetSuccess": "Password recovery link has been sent to your email.",
+    "auth.shieldBadge": "AI Defense Mesh Active · Real-time Inspection",
+    "auth.vaultBadge": "Enterprise Authentication Vault · Zero Trust Protection",
+    "auth.pwWeak": "Weak password",
+    "auth.pwMedium": "Moderate password",
+    "auth.pwStrong": "Strong password",
+    "auth.pwHint": "Use 8+ characters with mixed case, numbers & symbols",
+    "auth.errName": "Please enter your full name (at least 2 characters)",
+    "auth.errEmail": "Please enter a valid email address",
+    "auth.errPass": "Password must be at least 8 characters long",
+    "auth.errMatch": "Passwords do not match",
+    "auth.errTerms": "Please accept the Terms of Service to continue",
+    "auth.errLoginPass": "Please enter your password",
+    "auth.loadingSigning": "Signing in...",
+    "auth.loadingCreating": "Creating account...",
+    "auth.successLogin": "Authenticated! Welcome to Auditor AISAWA.",
+    "auth.successSignup": "Account created! Preparing your dashboard...",
     "search.ph": "Search reports",
     "search.aria": "Search reports",
     "bell.aria": "Notifications",
@@ -291,23 +339,71 @@ const STR = {
     "foot.member1": "محمد ناهض اللوح",
     "foot.member2": "حاتم حسام أبو إسحاق",
     "foot.member3": "سند محمد شعث",
-    "auth.loginTitle": "مرحبًا بعودتك",
-    "auth.loginHint": "ادخل إلى مساحة العمل.",
-    "auth.email": "البريد",
+    "auth.backHome": "العودة للرئيسية",
+    "auth.suHeading": "حماية عالمك الرقمي",
+    "auth.suSub": "تحكّم في أمان موقعك واكتشف الثغرات الأمنية بذكاء اصطناعي فائق ورؤى أمنية دقيقة.",
+    "auth.suWhyTitle": "لماذا تختار Auditor AISAWA؟",
+    "auth.b1.t": "تحليل مدعوم بالذكاء الاصطناعي",
+    "auth.b1.d": "تسخير الذكاء الاصطناعي لكشف الثغرات الأمنية المحتملة فورياً وبدقة.",
+    "auth.b2.t": "كشف ذكي للثغرات",
+    "auth.b2.d": "اكتشاف نقاط الضعف الشائعة في المواقع وحماية الكود البرمجي.",
+    "auth.b3.t": "تقارير أمنية مفصلة",
+    "auth.b3.d": "فهم الثغرات وتقييم مستويات المخاطر المحتملة بشكل واضح.",
+    "auth.b4.t": "توصيات عملية قابلة للتنفيذ",
+    "auth.b4.d": "الحصول على إرشادات وحلول برمجية عملية لتحسين مستوى الأمان.",
+    "auth.loginHeading": "مرحباً بعودتك، أيها المدقق!",
+    "auth.loginSub": "رحلة أمان موقعك مستمرة هنا. تصفح الرؤى الذكية وحافظ على حماية أصولك الرقمية.",
+    "auth.loginToolkitTitle": "حقيبتك الأمنية الذكية",
+    "auth.tb1.t": "فحص أمني فائق الذكاء",
+    "auth.tb1.d": "تحليل المواقع واكتشاف الثغرات البرمجية في بيئة آمنة.",
+    "auth.tb2.t": "تقارير شاملة ومصنفة",
+    "auth.tb2.d": "مراجعة النتائج والتهديدات في لوحة تحكم منظمة واحترافية.",
+    "auth.tb3.t": "توصيات ذكية مدعومة بالـ AI",
+    "auth.tb3.d": "تحسين دفاعات موقعك عبر إرشادات برمجية يقدمها مساعد الذكاء الاصطناعي.",
+    "auth.suBrandSub": "مدقق أمان المواقع بالذكاء الاصطناعي",
+    "auth.loginBrandSub": "منصة الأمان بالذكاء الاصطناعي",
+    "auth.signupTitle": "إنشاء حساب جديد",
+    "auth.signupHint": "انضم إلى Auditor AISAWA وابدأ بتأمين أصولك ومواقعك الرقمية.",
+    "auth.loginTitle": "تسجيل الدخول",
+    "auth.loginHint": "سجّل الدخول للوصول إلى لوحة الأمان والمشاريع.",
+    "auth.name": "الاسم الكامل",
+    "auth.namePh": "م. محمد اللوح",
+    "auth.email": "البريد الإلكتروني",
     "auth.emailPh": "name@university.edu",
     "auth.password": "كلمة المرور",
-    "auth.passPh": "كلمة المرور",
-    "auth.show": "إظهار",
-    "auth.hide": "إخفاء",
-    "auth.submit": "متابعة",
-    "auth.new": "جديد هنا؟",
-    "auth.create": "أنشئ حسابًا",
-    "auth.signupTitle": "إنشاء حساب",
-    "auth.signupHint": "يفتح مساحة العمل نفسها.",
-    "auth.name": "الاسم",
-    "auth.namePh": "اسمك",
+    "auth.passPh": "8 أحرف على الأقل",
+    "auth.confirmPass": "تأكيد كلمة المرور",
+    "auth.confirmPassPh": "أعد كتابة كلمة المرور",
+    "auth.terms": "أوافق على شروط الخدمة وسياسة الخصوصية.",
+    "auth.remember": "تذكرني",
+    "auth.forgot": "نسيت كلمة المرور؟",
     "auth.signupSubmit": "إنشاء الحساب",
-    "auth.have": "لديك حساب؟",
+    "auth.loginSubmit": "تسجيل الدخول",
+    "auth.have": "لديك حساب بالفعل؟",
+    "auth.login": "تسجيل الدخول",
+    "auth.noAccount": "ليس لديك حساب؟",
+    "auth.create": "أنشئ حساباً جديداً",
+    "auth.resetTitle": "استعادة كلمة المرور",
+    "auth.resetSub": "أدخل بريدك الإلكتروني المسجل وسنرسل لك رابطاً آمناً لإعادة التعيين.",
+    "auth.sendReset": "إرسال رابط الاستعادة",
+    "auth.backLogin": "العودة لتسجيل الدخول",
+    "auth.resetSuccess": "تم إرسال رابط استعادة كلمة المرور بنجاح إلى بريدك الإلكتروني.",
+    "auth.shieldBadge": "درع الذكاء الاصطناعي نشط · فحص فوري للثغرات",
+    "auth.vaultBadge": "خزنة المصادقة للمؤسسات · حماية الثقة الصفرية Zero-Trust",
+    "auth.pwWeak": "كلمة مرور ضعيفة",
+    "auth.pwMedium": "كلمة مرور متوسطة",
+    "auth.pwStrong": "كلمة مرور قوية",
+    "auth.pwHint": "استخدم 8 أحرف فأكثر مع أرقام ورموز وأحرف متنوعة",
+    "auth.errName": "يرجى إدخال اسمك الكامل (حرفان على الأقل)",
+    "auth.errEmail": "يرجى إدخال بريد إلكتروني صالح",
+    "auth.errPass": "يجب ألا تقل كلمة المرور عن 8 أحرف",
+    "auth.errMatch": "كلمتا المرور غير متطابقتين",
+    "auth.errTerms": "يرجى الموافقة على شروط الخدمة للمتابعة",
+    "auth.errLoginPass": "يرجى إدخال كلمة المرور",
+    "auth.loadingSigning": "جارٍ تسجيل الدخول...",
+    "auth.loadingCreating": "جارٍ إنشاء الحساب...",
+    "auth.successLogin": "تم التحقق بنجاح! مرحباً بك في Auditor AISAWA.",
+    "auth.successSignup": "تم إنشاء الحساب بنجاح! إعداد مساحة العمل...",
     "search.ph": "ابحث في التقارير",
     "search.aria": "ابحث في التقارير",
     "bell.aria": "التنبيهات",
@@ -601,6 +697,45 @@ document.addEventListener("click", (event) => {
     toggle.textContent = hidden ? t("auth.hide") : t("auth.show");
     return;
   }
+  const pwToggle = event.target.closest("[data-toggle-pw]");
+  if (pwToggle) {
+    const inputId = pwToggle.dataset.togglePw;
+    const input = document.getElementById(inputId);
+    if (input) {
+      const isHidden = input.type === "password";
+      input.type = isHidden ? "text" : "password";
+      const useEl = pwToggle.querySelector("use");
+      if (useEl) {
+        useEl.setAttribute("href", isHidden ? "#i-eye-off" : "#i-eye");
+      }
+    }
+    return;
+  }
+  const openForgot = event.target.closest("#open-forgot-modal");
+  if (openForgot) {
+    const modal = document.getElementById("forgot-modal");
+    if (modal) {
+      modal.hidden = false;
+      const err = document.getElementById("forgot-email-err");
+      if (err) err.hidden = true;
+      const ok = document.getElementById("forgot-success");
+      if (ok) ok.hidden = true;
+      const fgEmail = document.getElementById("forgot-email");
+      const lgEmail = document.getElementById("login-email");
+      if (fgEmail && lgEmail && lgEmail.value) fgEmail.value = lgEmail.value;
+    }
+    return;
+  }
+  const closeForgot = event.target.closest("#close-forgot-modal");
+  if (closeForgot) {
+    const modal = document.getElementById("forgot-modal");
+    if (modal) modal.hidden = true;
+    return;
+  }
+  if (event.target.id === "forgot-modal") {
+    event.target.hidden = true;
+    return;
+  }
   const scroll = event.target.closest("[data-scroll]");
   if (scroll) {
     show("landing");
@@ -613,14 +748,280 @@ document.addEventListener("click", (event) => {
   show(go.dataset.go);
 });
 
-document.getElementById("login-form")?.addEventListener("submit", (event) => {
-  event.preventDefault();
-  show("dashboard");
+let toastTimer = null;
+function showAuthToast(msg, duration = 3200) {
+  const toast = document.getElementById("auth-toast");
+  const toastMsg = document.getElementById("auth-toast-msg");
+  if (!toast || !toastMsg) return;
+  toastMsg.textContent = msg;
+  toast.hidden = false;
+  if (toastTimer) clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => {
+    toast.hidden = true;
+  }, duration);
+}
+
+function checkPasswordStrength(val) {
+  if (!val) return 0;
+  let score = 0;
+  if (val.length >= 8) score++;
+  if (/[A-Z]/.test(val) && /[a-z]/.test(val)) score++;
+  if (/[0-9]/.test(val) || /[^A-Za-z0-9]/.test(val)) score++;
+  return score;
+}
+
+const suPassInput = document.getElementById("su-pass");
+const suConfirmPassInput = document.getElementById("su-confirm-pass");
+const suTrack = document.querySelector(".pw-meter-track");
+const suPwTxt = document.getElementById("su-pw-txt");
+
+function updatePasswordStrength() {
+  if (!suPassInput || !suTrack || !suPwTxt) return;
+  const val = suPassInput.value;
+  if (!val) {
+    suTrack.dataset.strength = "0";
+    suPwTxt.textContent = t("auth.pwHint");
+    suPwTxt.style.color = "var(--muted)";
+    return;
+  }
+  const score = checkPasswordStrength(val);
+  suTrack.dataset.strength = String(score);
+  if (score === 1) {
+    suPwTxt.textContent = t("auth.pwWeak");
+    suPwTxt.style.color = "#DC2626";
+  } else if (score === 2) {
+    suPwTxt.textContent = t("auth.pwMedium");
+    suPwTxt.style.color = "#D97706";
+  } else {
+    suPwTxt.textContent = t("auth.pwStrong");
+    suPwTxt.style.color = "#0F766E";
+  }
+}
+
+function validatePassMatch() {
+  const errEl = document.getElementById("su-confirm-err");
+  if (!errEl || !suConfirmPassInput) return;
+  if (suConfirmPassInput.value && suPassInput && suConfirmPassInput.value !== suPassInput.value) {
+    errEl.textContent = t("auth.errMatch");
+    errEl.hidden = false;
+    suConfirmPassInput.closest(".auth-input-wrap")?.classList.add("has-error");
+  } else {
+    errEl.hidden = true;
+    suConfirmPassInput.closest(".auth-input-wrap")?.classList.remove("has-error");
+  }
+}
+
+suPassInput?.addEventListener("input", () => {
+  updatePasswordStrength();
+  validatePassMatch();
 });
+suConfirmPassInput?.addEventListener("input", validatePassMatch);
+
 document.getElementById("signup-form")?.addEventListener("submit", (event) => {
   event.preventDefault();
-  show("dashboard");
+  let isValid = true;
+  const nameInput = document.getElementById("su-name");
+  const emailInput = document.getElementById("su-email");
+  const passInput = document.getElementById("su-pass");
+  const confirmInput = document.getElementById("su-confirm-pass");
+  const termsCheckbox = document.getElementById("su-terms");
+
+  const nameErr = document.getElementById("su-name-err");
+  const emailErr = document.getElementById("su-email-err");
+  const passErr = document.getElementById("su-pass-err");
+  const confirmErr = document.getElementById("su-confirm-err");
+  const termsErr = document.getElementById("su-terms-err");
+
+  // Validate Name
+  if (!nameInput || !nameInput.value.trim() || nameInput.value.trim().length < 2) {
+    if (nameErr) {
+      nameErr.textContent = t("auth.errName");
+      nameErr.hidden = false;
+    }
+    nameInput?.closest(".auth-input-wrap")?.classList.add("has-error");
+    isValid = false;
+  } else {
+    if (nameErr) nameErr.hidden = true;
+    nameInput.closest(".auth-input-wrap")?.classList.remove("has-error");
+  }
+
+  // Validate Email
+  const emailRe = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  if (!emailInput || !emailInput.value.trim() || !emailRe.test(emailInput.value.trim())) {
+    if (emailErr) {
+      emailErr.textContent = t("auth.errEmail");
+      emailErr.hidden = false;
+    }
+    emailInput?.closest(".auth-input-wrap")?.classList.add("has-error");
+    isValid = false;
+  } else {
+    if (emailErr) emailErr.hidden = true;
+    emailInput.closest(".auth-input-wrap")?.classList.remove("has-error");
+  }
+
+  // Validate Password
+  if (!passInput || !passInput.value || passInput.value.length < 8) {
+    if (passErr) {
+      passErr.textContent = t("auth.errPass");
+      passErr.hidden = false;
+    }
+    passInput?.closest(".auth-input-wrap")?.classList.add("has-error");
+    isValid = false;
+  } else {
+    if (passErr) passErr.hidden = true;
+    passInput.closest(".auth-input-wrap")?.classList.remove("has-error");
+  }
+
+  // Validate Confirm Password
+  if (!confirmInput || !confirmInput.value || confirmInput.value !== passInput?.value) {
+    if (confirmErr) {
+      confirmErr.textContent = t("auth.errMatch");
+      confirmErr.hidden = false;
+    }
+    confirmInput?.closest(".auth-input-wrap")?.classList.add("has-error");
+    isValid = false;
+  } else {
+    if (confirmErr) confirmErr.hidden = true;
+    confirmInput.closest(".auth-input-wrap")?.classList.remove("has-error");
+  }
+
+  // Validate Terms
+  if (termsCheckbox && !termsCheckbox.checked) {
+    if (termsErr) {
+      termsErr.textContent = t("auth.errTerms");
+      termsErr.hidden = false;
+    }
+    isValid = false;
+  } else if (termsErr) {
+    termsErr.hidden = true;
+  }
+
+  if (!isValid) return;
+
+  const btn = document.getElementById("su-submit-btn");
+  const spinner = btn?.querySelector(".btn-spinner");
+  const label = btn?.querySelector(".btn-text");
+  if (btn) btn.disabled = true;
+  if (spinner) spinner.hidden = false;
+  if (label) label.textContent = t("auth.loadingCreating");
+
+  setTimeout(() => {
+    if (btn) btn.disabled = false;
+    if (spinner) spinner.hidden = true;
+    if (label) label.textContent = t("auth.signupSubmit");
+    showAuthToast(t("auth.successSignup"));
+    setTimeout(() => {
+      show("dashboard");
+    }, 500);
+  }, 700);
 });
+
+document.getElementById("login-form")?.addEventListener("submit", (event) => {
+  event.preventDefault();
+  let isValid = true;
+  const emailInput = document.getElementById("login-email");
+  const passInput = document.getElementById("login-pass");
+  const rememberChk = document.getElementById("login-remember");
+
+  const emailErr = document.getElementById("login-email-err");
+  const passErr = document.getElementById("login-pass-err");
+
+  const emailRe = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  if (!emailInput || !emailInput.value.trim() || !emailRe.test(emailInput.value.trim())) {
+    if (emailErr) {
+      emailErr.textContent = t("auth.errEmail");
+      emailErr.hidden = false;
+    }
+    emailInput?.closest(".auth-input-wrap")?.classList.add("has-error");
+    isValid = false;
+  } else {
+    if (emailErr) emailErr.hidden = true;
+    emailInput.closest(".auth-input-wrap")?.classList.remove("has-error");
+  }
+
+  if (!passInput || !passInput.value) {
+    if (passErr) {
+      passErr.textContent = t("auth.errLoginPass");
+      passErr.hidden = false;
+    }
+    passInput?.closest(".auth-input-wrap")?.classList.add("has-error");
+    isValid = false;
+  } else {
+    if (passErr) passErr.hidden = true;
+    passInput.closest(".auth-input-wrap")?.classList.remove("has-error");
+  }
+
+  if (!isValid) return;
+
+  if (rememberChk && rememberChk.checked) {
+    try { localStorage.setItem("aisawa-remember-email", emailInput.value.trim()); } catch {}
+  } else {
+    try { localStorage.removeItem("aisawa-remember-email"); } catch {}
+  }
+
+  const btn = document.getElementById("login-submit-btn");
+  const spinner = btn?.querySelector(".btn-spinner");
+  const label = btn?.querySelector(".btn-text");
+  if (btn) btn.disabled = true;
+  if (spinner) spinner.hidden = false;
+  if (label) label.textContent = t("auth.loadingSigning");
+
+  setTimeout(() => {
+    if (btn) btn.disabled = false;
+    if (spinner) spinner.hidden = true;
+    if (label) label.textContent = t("auth.loginSubmit");
+    showAuthToast(t("auth.successLogin"));
+    setTimeout(() => {
+      show("dashboard");
+    }, 500);
+  }, 700);
+});
+
+document.getElementById("forgot-form")?.addEventListener("submit", (event) => {
+  event.preventDefault();
+  const emailInput = document.getElementById("forgot-email");
+  const emailErr = document.getElementById("forgot-email-err");
+  const successAlert = document.getElementById("forgot-success");
+  const btn = document.getElementById("forgot-submit-btn");
+
+  const emailRe = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  if (!emailInput || !emailInput.value.trim() || !emailRe.test(emailInput.value.trim())) {
+    if (emailErr) {
+      emailErr.textContent = t("auth.errEmail");
+      emailErr.hidden = false;
+    }
+    return;
+  }
+  if (emailErr) emailErr.hidden = true;
+
+  if (btn) {
+    btn.disabled = true;
+    const sp = btn.querySelector(".btn-spinner");
+    if (sp) sp.hidden = false;
+  }
+
+  setTimeout(() => {
+    if (btn) {
+      btn.disabled = false;
+      const sp = btn.querySelector(".btn-spinner");
+      if (sp) sp.hidden = true;
+    }
+    if (successAlert) successAlert.hidden = false;
+    showAuthToast(t("auth.resetSuccess"));
+    setTimeout(() => {
+      const modal = document.getElementById("forgot-modal");
+      if (modal) modal.hidden = true;
+    }, 2200);
+  }, 800);
+});
+
+try {
+  const savedEmail = localStorage.getItem("aisawa-remember-email");
+  if (savedEmail) {
+    const loginEmail = document.getElementById("login-email");
+    if (loginEmail) loginEmail.value = savedEmail;
+  }
+} catch {}
 document.getElementById("lang")?.addEventListener("change", (event) => setLang(event.target.value));
 document.getElementById("theme")?.addEventListener("change", (event) => {
   setTheme(event.target.checked ? "light" : "dark");
