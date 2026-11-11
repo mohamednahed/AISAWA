@@ -1048,11 +1048,14 @@ html[lang="ar"] .section-tag {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 32px 0 48px;
+  padding: 48px max(48px, calc((100% - 1120px) / 2)) 60px;
   border-top: 1px solid var(--line);
-  margin-top: 40px;
+  margin-top: 56px;
   flex-wrap: wrap;
-  gap: 16px;
+  gap: 32px;
+}
+.foot-col-brand {
+  padding: 4px 0;
 }
 .foot-desc {
   font-size: 13px;
@@ -1063,7 +1066,8 @@ html[lang="ar"] .section-tag {
 .foot-col-team {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 10px;
+  padding: 4px 0;
 }
 .foot-team-title {
   font-size: 11.5px;
@@ -1078,7 +1082,7 @@ html[lang="ar"] .foot-team-title {
 .foot-team-members {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
   flex-wrap: wrap;
 }
 .team-member-pill {
@@ -1087,10 +1091,12 @@ html[lang="ar"] .foot-team-title {
   color: var(--ink);
   background: var(--card);
   border: 1px solid var(--line);
-  padding: 5px 12px;
-  border-radius: 8px;
+  padding: 6px 14px;
+  border-radius: 999px;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
   transition: border-color 0.18s, transform 0.18s;
+  display: inline-flex;
+  align-items: center;
 }
 .team-member-pill:hover {
   border-color: var(--accent);
@@ -1099,10 +1105,11 @@ html[lang="ar"] .foot-team-title {
 .foot-col-links {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
   color: var(--muted);
   font-size: 13px;
   flex-wrap: wrap;
+  padding: 4px 0;
 }
 .sep-dot {
   color: var(--faint);
@@ -1133,7 +1140,7 @@ html[lang="ar"] .foot-team-title {
   .cards-pro, .steps-pro { grid-template-columns: 1fr; }
   .hero-metric-strip { flex-direction: column; gap: 14px; width: 100%; padding: 18px; }
   .metric-divider { width: 100%; height: 1px; }
-  .foot-pro { flex-direction: column; align-items: flex-start; }
+  .foot-pro { flex-direction: column; align-items: flex-start; gap: 26px; padding: 36px 28px 48px; }
 }
 
 .auth-screen {
