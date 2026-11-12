@@ -1,20 +1,21 @@
 /* AISAWA — redesigned UI: tokens, layout, components, motion, responsive (LTR + RTL via logical properties) */
 :root {
-  --paper: #f5f6fa;
-  --card: #ffffff;
-  --field: #ffffff;
-  --ink: #0f172a;
-  --muted: #566074;
-  --faint: #8a94a6;
-  --line: #e3e6ee;
-  --hover: #eff1f7;
+  /* الوضع العادي النهاري: لون سكري (Warm Cream / Alabaster) */
+  --paper: #FAF7F2;
+  --card: #FFFFFF;
+  --field: #FFFFFF;
+  --ink: #0F172A;
+  --muted: #526071;
+  --faint: #8895A7;
+  --line: #E8E2D8;
+  --hover: #F2EDE4;
 
-  --accent: #3b5bdb;
-  --accent-2: #7048e8;
-  --on-accent: #ffffff;
-  --accent-soft: color-mix(in srgb, var(--accent) 10%, transparent);
-  --glow: color-mix(in srgb, var(--accent) 13%, transparent);
-  --glow-2: color-mix(in srgb, var(--accent-2) 10%, transparent);
+  --accent: #0F766E;
+  --accent-2: #0284C7;
+  --on-accent: #FFFFFF;
+  --accent-soft: rgba(15, 118, 110, 0.09);
+  --glow: rgba(2, 132, 199, 0.09);
+  --glow-2: rgba(20, 184, 166, 0.08);
   --btn: var(--accent);
   --btn-text: var(--on-accent);
 
@@ -24,9 +25,9 @@
   --ok: #067647;
   --low: #64748b;
 
-  --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
-  --shadow: 0 24px 60px rgba(15, 23, 42, 0.10);
-  --ring: 0 0 0 3px color-mix(in srgb, var(--accent) 28%, transparent);
+  --shadow-sm: 0 1px 2px rgba(44, 38, 28, 0.05);
+  --shadow: 0 24px 60px rgba(44, 38, 28, 0.08);
+  --ring: 0 0 0 3px rgba(15, 118, 110, 0.28);
   --radius: 14px;
   --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
   --gutter: 24px;
@@ -38,24 +39,31 @@
 }
 
 html[data-theme="dark"] {
-  --paper: #0a0b10;
-  --card: #12141b;
-  --field: #0e1016;
-  --ink: #f4f5f8;
-  --muted: #a3abbb;
-  --faint: #6f7889;
-  --line: #242836;
-  --hover: #1a1d27;
-  --accent: #7b93ff;
-  --accent-2: #a78bfa;
-  --on-accent: #0a0e1f;
+  /* الوضع الليلي: لسعة أزرق سماوي مع خلفية سيبرانية داكنة (Cyber Sky-Blue Tinge) */
+  --paper: #060D1A;
+  --card: #0C182B;
+  --field: #081324;
+  --ink: #F0F6FC;
+  --muted: #94A3B8;
+  --faint: #5E7399;
+  --line: #162A48;
+  --hover: #12233D;
+  --accent: #38BDF8; /* Cyber Sky Blue */
+  --accent-2: #2DD4BF; /* Cyber Cyan/Teal */
+  --on-accent: #021327;
+  --accent-soft: rgba(56, 189, 248, 0.14);
+  --glow: rgba(56, 189, 248, 0.25);
+  --glow-2: rgba(45, 212, 191, 0.18);
+  --btn: #38BDF8;
+  --btn-text: #021327;
   --critical: #f45b4f;
   --high: #f79009;
   --medium: #eaaa08;
   --ok: #2bc57f;
   --low: #8b95a7;
-  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
-  --shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.5);
+  --shadow: 0 24px 60px rgba(2, 12, 27, 0.75);
+  --ring: 0 0 0 3px rgba(56, 189, 248, 0.38);
   color-scheme: dark;
 }
 
@@ -69,13 +77,35 @@ html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
 html, body { margin: 0; padding: 0; }
 body {
   font-family: var(--sans);
-  background: var(--paper);
+  background-color: var(--paper);
+  /* تأثيرات خلفيات الموقع - الوضع النهاري السكري: هالات ناعمة مع شبكة دقيقة */
+  background-image: 
+    radial-gradient(1100px 650px at 50% -100px, rgba(15, 118, 110, 0.08), transparent 70%),
+    radial-gradient(900px 550px at 95% 15%, rgba(2, 132, 199, 0.06), transparent 60%),
+    radial-gradient(950px 600px at 5% 80%, rgba(245, 222, 179, 0.28), transparent 65%),
+    linear-gradient(to right, rgba(40, 50, 70, 0.035) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(40, 50, 70, 0.035) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 100% 100%, 48px 48px, 48px 48px;
+  background-attachment: fixed;
   color: var(--ink);
   font-size: 15px;
   line-height: 1.55;
   min-height: 100vh;
   -webkit-font-smoothing: antialiased;
   transition: background-color 0.3s var(--ease), color 0.3s var(--ease);
+}
+
+html[data-theme="dark"] body {
+  background-color: #060D1A;
+  /* تأثيرات خلفيات الموقع - الوضع الليلي: لسعة أزرق سماوي مضيئة مع شبكة سيبرانية */
+  background-image: 
+    radial-gradient(1200px 700px at 50% -90px, rgba(56, 189, 248, 0.18), transparent 70%),
+    radial-gradient(950px 550px at 92% 18%, rgba(14, 165, 233, 0.14), transparent 60%),
+    radial-gradient(900px 650px at 8% 75%, rgba(45, 212, 191, 0.12), transparent 65%),
+    linear-gradient(to right, rgba(56, 189, 248, 0.048) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(56, 189, 248, 0.048) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 100% 100%, 48px 48px, 48px 48px;
+  background-attachment: fixed;
 }
 button, input, textarea, select { font: inherit; color: inherit; }
 button { cursor: pointer; }
@@ -278,7 +308,7 @@ html[lang="ar"] .word { letter-spacing: 0.04em; }
 /* ---------- Modern Pro Max Landing Experience ---------- */
 .landing-experience {
   position: relative;
-  background: var(--paper);
+  background: transparent;
   overflow-x: hidden;
   min-height: 100vh;
 }
@@ -289,23 +319,23 @@ html[lang="ar"] .word { letter-spacing: 0.04em; }
   pointer-events: none;
   border-radius: 50%;
   filter: blur(100px);
-  opacity: 0.45;
+  opacity: 0.55;
   z-index: 0;
 }
 .ambient-top {
-  width: 650px;
-  height: 400px;
+  width: 720px;
+  height: 420px;
   top: -120px;
   left: 50%;
   transform: translateX(-50%);
-  background: radial-gradient(circle, color-mix(in srgb, var(--accent) 35%, transparent), transparent 70%);
+  background: radial-gradient(circle, color-mix(in srgb, var(--accent) 36%, transparent), transparent 70%);
 }
 .ambient-bottom {
-  width: 500px;
-  height: 350px;
+  width: 550px;
+  height: 380px;
   bottom: 120px;
   inset-inline-end: -80px;
-  background: radial-gradient(circle, color-mix(in srgb, var(--accent-2) 28%, transparent), transparent 70%);
+  background: radial-gradient(circle, color-mix(in srgb, var(--accent-2) 30%, transparent), transparent 70%);
 }
 
 .modern-nav {
@@ -1154,18 +1184,24 @@ html[lang="ar"] .foot-team-title {
   flex-direction: column;
   background-color: var(--paper);
   background-image: 
-    radial-gradient(900px 500px at 15% 10%, color-mix(in srgb, #0F766E 12%, transparent), transparent 70%),
-    radial-gradient(700px 450px at 85% 90%, color-mix(in srgb, #14B8A6 10%, transparent), transparent 70%);
+    radial-gradient(950px 550px at 15% 10%, rgba(15, 118, 110, 0.08), transparent 70%),
+    radial-gradient(800px 500px at 85% 90%, rgba(2, 132, 199, 0.06), transparent 70%),
+    linear-gradient(to right, rgba(40, 50, 70, 0.035) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(40, 50, 70, 0.035) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 48px 48px, 48px 48px;
   color: var(--ink);
   position: relative;
   overflow-x: hidden;
 }
 
 html[data-theme="dark"] .auth-pro {
-  background-color: #0B1120;
+  background-color: #060D1A;
   background-image:
-    radial-gradient(900px 500px at 15% 10%, color-mix(in srgb, #14B8A6 16%, transparent), transparent 70%),
-    radial-gradient(700px 450px at 85% 90%, color-mix(in srgb, #0F766E 20%, transparent), transparent 70%);
+    radial-gradient(1000px 550px at 15% 10%, rgba(56, 189, 248, 0.20), transparent 70%),
+    radial-gradient(850px 500px at 85% 90%, rgba(14, 165, 233, 0.16), transparent 70%),
+    linear-gradient(to right, rgba(56, 189, 248, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(56, 189, 248, 0.045) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 48px 48px, 48px 48px;
 }
 
 /* Header */
@@ -1417,9 +1453,9 @@ html[data-theme="dark"] .benefit-ico-wrap {
   top: 84px;
 }
 html[data-theme="dark"] .auth-card-pro {
-  background: #111827;
-  border-color: #1F2937;
-  box-shadow: 0 20px 48px -12px rgba(0, 0, 0, 0.5);
+  background: #0C182B;
+  border-color: #162A48;
+  box-shadow: 0 20px 48px -12px rgba(2, 12, 27, 0.7), 0 0 0 1px rgba(56, 189, 248, 0.12);
 }
 
 /* Form Header & Brand Lockup */
@@ -1948,13 +1984,16 @@ html[data-theme="dark"] .auth-alert-success {
 }
 
 /* ---------- App shell ---------- */
-.shell { min-height: 100vh; display: grid; grid-template-columns: 248px 1fr; background: var(--paper); }
+.shell { min-height: 100vh; display: grid; grid-template-columns: 248px 1fr; background: transparent; }
 .scrim { display: none; }
 .side {
   border-inline-end: 1px solid var(--line);
   padding: 18px 14px;
   display: flex; flex-direction: column; gap: 3px;
-  position: sticky; top: 0; height: 100vh; height: 100dvh; background: var(--card);
+  position: sticky; top: 0; height: 100vh; height: 100dvh;
+  background: color-mix(in srgb, var(--card) 88%, transparent);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
   overflow-y: auto;
 }
 .side-header {
@@ -2037,9 +2076,9 @@ html[dir="rtl"] .nav-link.is-active::before { border-radius: 3px 0 0 3px; }
   height: 64px; padding: 0 var(--gutter);
   border-bottom: 1px solid var(--line);
   position: sticky; top: 0; z-index: 10;
-  background: color-mix(in srgb, var(--paper) 80%, transparent);
-  -webkit-backdrop-filter: saturate(1.4) blur(12px);
-  backdrop-filter: saturate(1.4) blur(12px);
+  background: color-mix(in srgb, var(--card) 85%, transparent);
+  -webkit-backdrop-filter: saturate(1.4) blur(16px);
+  backdrop-filter: saturate(1.4) blur(16px);
 }
 .topbar-logo-btn {
   width: 50px;
