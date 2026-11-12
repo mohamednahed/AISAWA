@@ -150,6 +150,7 @@ const STR = {
     "sev.high": "High",
     "sev.medium": "Medium",
     "sev.low": "Low",
+    "sev.total": "Total",
     "activity.title": "Recent activity",
     "col.target": "Target",
     "col.status": "Status",
@@ -249,26 +250,52 @@ const STR = {
     "hist.progress": "Progress",
     "type.address": "Address",
     "type.file": "File",
-    "note.sub": "Updates from scans and the workspace.",
-    "note.read": "Mark all read",
+    "note.sub": "Live feed of security findings, scan outcomes, and intelligent vulnerability alerts.",
+    "note.read": "Mark all as read",
+    "note.activeCount": "3 Active",
+    "note.markSingle": "Mark read",
+    "note.unread": "New",
+    "note.readStatus": "Read",
     "filter.all": "All",
-    "filter.critical": "Critical",
-    "filter.scans": "Scans",
+    "filter.critical": "Critical (Red)",
+    "filter.scans": "Scans (Blue)",
+    "filter.resolved": "Resolved (Green)",
     "filter.system": "System",
-    "n1.t": "Critical finding on the login screen",
-    "n1.b": "Open the report to read it.",
-    "n1.btn": "Open report",
+    "n1.t": "Critical SQL Injection in login endpoint",
+    "n1.pill": "Critical · High Strength",
+    "n1.b": "Intelligent static analysis identified unvalidated user parameters within the database query at `/api/v1/auth/login`, permitting authentication bypass and unauthorized DB extraction.",
+    "n1.target": "POST /api/v1/auth/login · Python / SQLAlchemy",
+    "n1.vulnType": "SQL Injection · CVSS 9.8",
+    "n1.btn": "View Security Report",
     "n1.time": "2h ago",
-    "n2.t": "Scan completed · api.example.com",
-    "n2.b": "The report is ready.",
-    "n2.btn": "View report",
+    "n2.t": "Comprehensive security scan completed · api.example.com",
+    "n2.pill": "Scan Completed · Info",
+    "n2.b": "Auditor AISAWA finished automated inspection of 142 endpoints and code components in 3m 40s. 3 medium warnings identified with remediation guidance.",
+    "n2.target": "https://api.example.com · 142 Endpoints Inspected",
+    "n2.vulnType": "Automated Audit · All Clear",
+    "n2.btn": "View Scan Report",
     "n2.time": "5h ago",
-    "n3.t": "Scan failed · legacy.example.com",
-    "n3.b": "This run did not finish.",
-    "n3.time": "2d ago",
-    "n4.t": "Maintenance window",
-    "n4.b": "A scheduled note for the workspace.",
-    "n4.time": "5d ago",
+    "n3.t": "Cross-Site Request Forgery (CSRF) confirmed patched & verified",
+    "n3.pill": "Safe · Resolved",
+    "n3.b": "Automated regression testing verified anti-CSRF token verification and SameSite strict cookies across profile modification forms. Vulnerability marked as resolved.",
+    "n3.target": "PUT /api/v1/user/profile · CSRF Defense Active",
+    "n3.vulnType": "Resolved Vulnerability · Safe",
+    "n3.btn": "View Audit Log",
+    "n3.time": "1d ago",
+    "n4.t": "Stored XSS vulnerability detected in review comments",
+    "n4.pill": "High Severity · XSS",
+    "n4.b": "Unescaped HTML rendering discovered in user review inputs. Malicious payloads could execute scripts in administrator browsers and compromise session cookies.",
+    "n4.target": "GET /dashboard/comments · Stored XSS",
+    "n4.vulnType": "CWE-79 · CVSS 8.2",
+    "n4.btn": "View Security Report",
+    "n4.time": "2d ago",
+    "n5.t": "AI security engine ruleset updated · Maintenance note",
+    "n5.pill": "Platform · Maintenance",
+    "n5.b": "OWASP Top 10 rule definitions and Python/JavaScript vulnerability heuristics updated to v2.4. Platform operations and scheduled scans remain active.",
+    "n5.target": "AISAWA Engine v2.4 · Ruleset #4491",
+    "n5.vulnType": "System Maintenance · Routine",
+    "n5.btn": "Run Scan with New Rules",
+    "n5.time": "5d ago",
     "set.sub": "Account details and preferences.",
     "set.demo": "Demo user",
     "set.name": "Name",
@@ -419,6 +446,7 @@ const STR = {
     "sev.high": "عالية",
     "sev.medium": "متوسطة",
     "sev.low": "منخفضة",
+    "sev.total": "الإجمالي",
     "activity.title": "النشاط الأخير",
     "col.target": "الهدف",
     "col.status": "الحالة",
@@ -518,26 +546,52 @@ const STR = {
     "hist.progress": "التقدم",
     "type.address": "عنوان",
     "type.file": "ملف",
-    "note.sub": "تحديثات الفحص ومساحة العمل.",
+    "note.sub": "سجل مباشر لنتائج الفحص، الثغرات المكتشفة، وتنبيهات النظام الذكية مصنفة حسب القوة.",
     "note.read": "تعليم الكل كمقروء",
+    "note.activeCount": "٣ تنبيهات نشطة",
+    "note.markSingle": "تحديد كمقروء",
+    "note.unread": "جديد",
+    "note.readStatus": "مقروء",
     "filter.all": "الكل",
-    "filter.critical": "حرجة",
-    "filter.scans": "الفحوصات",
+    "filter.critical": "حرجة (أحمر)",
+    "filter.scans": "الفحوصات (أزرق)",
+    "filter.resolved": "آمنة ومحلولة (أخضر)",
     "filter.system": "النظام",
-    "n1.t": "نتيجة حرجة في شاشة الدخول",
-    "n1.b": "افتح التقرير لقراءتها.",
-    "n1.btn": "افتح التقرير",
+    "n1.t": "ثغرة حقن SQL حرجة في مسار تسجيل الدخول",
+    "n1.pill": "حرج · قوة عالية",
+    "n1.b": "أظهر التحليل البرمجي الذكي وجود ثغرة عدم تطهير المدخلات داخل مسار المصادقة (/api/v1/auth/login)، مما يسمح بتخطي الحماية والوصول غير المصرح به لقاعدة البيانات دون صلاحيات.",
+    "n1.target": "POST /api/v1/auth/login · بايثون / SQLAlchemy",
+    "n1.vulnType": "حقن SQL · خطورة 9.8 CVSS",
+    "n1.btn": "عرض التقرير الأمني",
     "n1.time": "قبل ساعتين",
-    "n2.t": "اكتمل الفحص · api.example.com",
-    "n2.b": "التقرير جاهز.",
-    "n2.btn": "اعرض التقرير",
+    "n2.t": "اكتمل الفحص الشامل التلقائي لنطاق api.example.com",
+    "n2.pill": "فحص مكتمل · معلوماتي",
+    "n2.b": "أنهى محرك Auditor AISAWA فحص 142 نقطة نهاية وملف كود برمجي في 3 دقائق و 40 ثانية. تم حصر 3 ملاحظات متوسطة وتقديم إرشادات علاجية متكاملة.",
+    "n2.target": "https://api.example.com · 142 نقطة فحص",
+    "n2.vulnType": "فحص آلي · مؤشرات إيجابية",
+    "n2.btn": "استعراض التقرير",
     "n2.time": "قبل ٥ ساعات",
-    "n3.t": "فشل الفحص · legacy.example.com",
-    "n3.b": "هذا التشغيل لم يكتمل.",
-    "n3.time": "قبل يومين",
-    "n4.t": "نافذة صيانة",
-    "n4.b": "ملاحظة مجدولة لمساحة العمل.",
-    "n4.time": "قبل ٥ أيام",
+    "n3.t": "تم تأكيد معالجة وترقيع ثغرة CSRF بنجاح بعد الفحص",
+    "n3.pill": "آمن · تم الإصلاح",
+    "n3.b": "أظهرت إعادة الفحص تطبيق رموز الحماية ضد CSRF وضبط ترويسات الأمان بدقة عالية. تم إغلاق الثغرة وتأكيد سلامة النموذج البرمجي تماماً.",
+    "n3.target": "PUT /api/v1/user/profile · حماية مفعلة",
+    "n3.vulnType": "ثغرة معالجة · مؤشر آمن",
+    "n3.btn": "سجل التحقق والإصلاح",
+    "n3.time": "قبل يوم واحد",
+    "n4.t": "اكتشاف ثغرة عبر المواقع المخزنة (Stored XSS) في لوحة الملاحظات",
+    "n4.pill": "عالي الخطورة · XSS",
+    "n4.b": "تم رصد عدم تشفير مدخلات HTML قبل عرضها على واجهة المستخدم، مما قد يسمح بتشغيل نصوص خبيثة وسرقة جلسات الدخول للمشرفين.",
+    "n4.target": "GET /dashboard/comments · Stored XSS",
+    "n4.vulnType": "ثغرة XSS · خطورة 8.2 CVSS",
+    "n4.btn": "عرض التقرير الأمني",
+    "n4.time": "قبل يومين",
+    "n5.t": "تحديث قواعد فحص الذكاء الاصطناعي وصيانة مجدولة للمنصة",
+    "n5.pill": "تحديث المنصة · صيانة",
+    "n5.b": "تم تحديث قواعد فحص OWASP Top 10 ونماذج تدقيق كود بايثون وجافاسكريبت لزيادة دقة الاكتشاف بنسبة 18%. كافة الفحوصات تستمر دون توقف.",
+    "n5.target": "محرك AISAWA v2.4 · حزمة القواعد #4491",
+    "n5.vulnType": "تحديث أمني · روتيني",
+    "n5.btn": "تشغيل الفحص بالقواعد الجديدة",
+    "n5.time": "قبل ٥ أيام",
     "set.sub": "بيانات الحساب والتفضيلات.",
     "set.demo": "مستخدم تجريبي",
     "set.name": "الاسم",
@@ -1026,9 +1080,53 @@ document.getElementById("lang")?.addEventListener("change", (event) => setLang(e
 document.getElementById("theme")?.addEventListener("change", (event) => {
   setTheme(event.target.checked ? "light" : "dark");
 });
+function updateNotificationStats() {
+  const notes = document.querySelectorAll(".note");
+  const unreadCount = document.querySelectorAll(".note:not(.read)").length;
+  const counterEl = document.getElementById("note-active-counter");
+  if (counterEl) {
+    const isAr = document.documentElement.lang === "ar";
+    if (unreadCount === 0) {
+      counterEl.textContent = isAr ? "لا توجد تنبيهات جديدة" : "All Caught Up";
+      counterEl.classList.add("all-read");
+    } else {
+      counterEl.textContent = isAr ? `${unreadCount} نشطة` : `${unreadCount} Active`;
+      counterEl.classList.remove("all-read");
+    }
+  }
+  const bellDot = document.querySelector(".icon-btn[data-go='notifications'] .dot");
+  if (bellDot) {
+    bellDot.style.display = unreadCount > 0 ? "block" : "none";
+  }
+}
+
 document.getElementById("mark-read")?.addEventListener("click", () => {
-  document.querySelectorAll(".note").forEach((note) => note.classList.add("read"));
+  document.querySelectorAll(".note").forEach((note) => {
+    note.classList.add("read");
+    const badge = note.querySelector(".note-state-badge");
+    if (badge) {
+      badge.className = "note-state-badge is-read";
+      badge.textContent = t("note.readStatus");
+    }
+  });
+  updateNotificationStats();
 });
+
+document.querySelectorAll(".note-mark-single").forEach((button) => {
+  button.addEventListener("click", (e) => {
+    e.stopPropagation();
+    const note = button.closest(".note");
+    if (!note) return;
+    const isRead = note.classList.toggle("read");
+    const badge = note.querySelector(".note-state-badge");
+    if (badge) {
+      badge.className = isRead ? "note-state-badge is-read" : "note-state-badge unread";
+      badge.textContent = isRead ? t("note.readStatus") : t("note.unread");
+    }
+    updateNotificationStats();
+  });
+});
+
 document.querySelectorAll("[data-filter]").forEach((button) => {
   button.addEventListener("click", () => {
     document.querySelectorAll("[data-filter]").forEach((item) => item.classList.toggle("is-on", item === button));
