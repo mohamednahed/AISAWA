@@ -2100,7 +2100,8 @@ html[data-theme="dark"] .auth-alert-success {
 
 /* Responsive Media Queries */
 @media (min-width: 821px) {
-  section[data-screen="login"] .auth-col-form > .auth-card-pro {
+  section[data-screen="login"] .auth-col-form > .auth-card-pro,
+  section[data-screen="signup"] .auth-col-form > .auth-card-pro {
     margin-top: 58px;
   }
 }
