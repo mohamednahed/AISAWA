@@ -2143,7 +2143,8 @@ html[data-theme="dark"] .auth-alert-success {
 @media (min-width: 1025px) {
   #sidebar > .lang,
   #sidebar > .theme-toggle,
-  #sidebar #sideCloseBtn {
+  #sidebar #sideCloseBtn,
+  #shell .topbar > .topbar-logo-btn {
     display: none;
   }
 }
@@ -2269,27 +2270,28 @@ html[dir="rtl"] .nav-link.is-active::before { border-radius: 3px 0 0 3px; }
   display: block;
 }
 #crumb { font-size: 15px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
-.search {
+.topbar input[type="search"].search {
   flex: 1 1 260px;
   max-width: 360px;
   margin-inline: 12px auto;
   background-color: var(--card);
   border: 1.5px solid var(--line);
   border-radius: 10px;
-  padding-inline-start: 38px;
+  padding: 0;
+  padding-inline-start: 42px;
   padding-inline-end: 14px;
   height: 38px;
   min-height: 38px;
   font-size: 13.5px;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%238a94a6' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M20 20l-3.5-3.5'/%3E%3C/svg%3E");
   background-repeat: no-repeat;
-  background-position: left 12px center;
+  background-position: left 13px center;
   box-shadow: none;
 }
-html[dir="rtl"] .search {
-  background-position: right 12px center;
+html[dir="rtl"] .topbar input[type="search"].search {
+  background-position: right 13px center;
 }
-html[data-theme="dark"] .search {
+html[data-theme="dark"] .topbar input[type="search"].search {
   background-color: #081324;
   border-color: #162A48;
 }
@@ -3396,7 +3398,7 @@ select + .switch { border-top: 1px solid var(--line); margin-top: 18px; }
 }
 
 @media (max-width: 720px) {
-  .search { display: none; }
+  input[type="search"].search { display: none; }
   #crumb { flex: 1; }
   .page { padding-top: 22px; }
   .page-head h1 { font-size: 24px; }
