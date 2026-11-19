@@ -842,13 +842,13 @@ function updatePasswordStrength() {
   suTrack.dataset.strength = String(score);
   if (score === 1) {
     suPwTxt.textContent = t("auth.pwWeak");
-    suPwTxt.style.color = "#DC2626";
+    suPwTxt.style.color = "var(--critical)";
   } else if (score === 2) {
     suPwTxt.textContent = t("auth.pwMedium");
-    suPwTxt.style.color = "#D97706";
+    suPwTxt.style.color = "var(--high)";
   } else {
     suPwTxt.textContent = t("auth.pwStrong");
-    suPwTxt.style.color = "#0F766E";
+    suPwTxt.style.color = "var(--ok)";
   }
 }
 
