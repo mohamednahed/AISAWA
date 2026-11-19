@@ -65,7 +65,6 @@ const STR = {
     "cta.body": "The numbers on the next screens are fixed, so you can judge the layout.",
     "cta.btn": "Enter",
     "foot.left": "AISAWA · University of Palestine",
-    "foot.right": "Layout preview",
     "foot.teamLabel": "Graduation Project Team",
     "foot.member1": "Mohamed Nahed Allouh",
     "foot.member2": "Hatem Husam Abo Ishaq",
@@ -253,6 +252,7 @@ const STR = {
     "note.sub": "Live feed of security findings, scan outcomes, and intelligent vulnerability alerts.",
     "note.read": "Mark all as read",
     "note.activeCount": "3 Active",
+    "note.allRead": "All Caught Up",
     "note.markSingle": "Mark read",
     "note.unread": "New",
     "note.readStatus": "Read",
@@ -297,7 +297,6 @@ const STR = {
     "n5.btn": "Run Scan with New Rules",
     "n5.time": "5d ago",
     "set.sub": "Account details and preferences.",
-    "set.demo": "Demo user",
     "set.name": "Name",
     "set.prefs": "Preferences",
     "set.theme": "Light mode",
@@ -361,7 +360,6 @@ const STR = {
     "cta.body": "الأرقام في الشاشات التالية ثابتة، لتحكم على الشكل.",
     "cta.btn": "ادخل",
     "foot.left": "AISAWA · جامعة فلسطين",
-    "foot.right": "معاينة للشكل",
     "foot.teamLabel": "فريق مشروع التخرج",
     "foot.member1": "محمد ناهض اللوح",
     "foot.member2": "حاتم حسام أبو إسحاق",
@@ -549,6 +547,7 @@ const STR = {
     "note.sub": "سجل مباشر لنتائج الفحص، الثغرات المكتشفة، وتنبيهات النظام الذكية مصنفة حسب القوة.",
     "note.read": "تعليم الكل كمقروء",
     "note.activeCount": "٣ تنبيهات نشطة",
+    "note.allRead": "لا توجد تنبيهات جديدة",
     "note.markSingle": "تحديد كمقروء",
     "note.unread": "جديد",
     "note.readStatus": "مقروء",
@@ -593,7 +592,6 @@ const STR = {
     "n5.btn": "تشغيل الفحص بالقواعد الجديدة",
     "n5.time": "قبل ٥ أيام",
     "set.sub": "بيانات الحساب والتفضيلات.",
-    "set.demo": "مستخدم تجريبي",
     "set.name": "الاسم",
     "set.prefs": "التفضيلات",
     "set.theme": "الوضع الفاتح",
@@ -608,18 +606,39 @@ const STR = {
   },
 };
 
-function storedLang() {
-  try { return localStorage.getItem("aisawa-lang"); } catch { return null; }
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+function readStorage(key) {
+  try { return localStorage.getItem(key); } catch { return null; }
 }
+
+function writeStorage(key, value) {
+  try { localStorage.setItem(key, value); } catch { /* storage unavailable */ }
+}
+
+function removeStorage(key) {
+  try { localStorage.removeItem(key); } catch { /* storage unavailable */ }
+}
+
 const params = new URLSearchParams(location.search);
-let lang = params.get("lang") === "ar" || params.get("lang") === "en" ? params.get("lang") : storedLang() || "en";
+let lang = params.get("lang") === "ar" || params.get("lang") === "en" ? params.get("lang") : readStorage("aisawa-lang") || "en";
 
 function t(key) {
   return (STR[lang] && STR[lang][key]) || STR.en[key] || key;
 }
 
-function storedTheme() {
-  try { return localStorage.getItem("aisawa-theme"); } catch { return null; }
+const menuBtn = document.getElementById("menuBtn");
+const sideCloseBtn = document.getElementById("sideCloseBtn");
+const scrim = document.querySelector(".scrim");
+
+function closeSidebar() {
+  document.body.classList.remove("nav-open");
+  menuBtn?.setAttribute("aria-expanded", "false");
+}
+
+function toggleSidebar() {
+  const isOpen = document.body.classList.toggle("nav-open");
+  menuBtn?.setAttribute("aria-expanded", isOpen ? "true" : "false");
 }
 
 function setTheme(theme, persist = true) {
@@ -635,9 +654,7 @@ function setTheme(theme, persist = true) {
     const use = button.querySelector("use");
     if (use) use.setAttribute("href", lightMode ? "#i-moon" : "#i-sun");
   });
-  if (persist) {
-    try { localStorage.setItem("aisawa-theme", next); } catch { /* file preview */ }
-  }
+  if (persist) writeStorage("aisawa-theme", next);
 }
 
 function applyLang() {
@@ -657,37 +674,28 @@ function applyLang() {
   document.querySelectorAll("[data-i18n-prompt]").forEach((el) => {
     el.dataset.prompt = t(el.dataset.i18nPrompt);
   });
-  document.querySelectorAll("[data-i18n-value]").forEach((el) => {
-    if (document.activeElement === el) return;
-    el.value = t(el.dataset.i18nValue);
-  });
   document.querySelectorAll("[data-lang]").forEach((el) => {
     el.classList.toggle("is-on", el.dataset.lang === lang);
   });
+  const nextLangBadge = lang === "ar" ? "EN" : "ع";
+  const nextLangTitle = lang === "ar" ? "Switch to English" : "التبديل إلى العربية";
   const langLabel = document.getElementById("langLabel");
-  if (langLabel) {
-    langLabel.textContent = lang === "ar" ? "EN" : "ع";
-  }
+  if (langLabel) langLabel.textContent = nextLangBadge;
   document.querySelectorAll("[data-lang-toggle] .lang-text").forEach((span) => {
-    span.textContent = lang === "ar" ? "EN" : "ع";
+    span.textContent = nextLangBadge;
   });
-  document.querySelectorAll("[data-lang-toggle]").forEach((btn) => {
-    const nextLangTitle = lang === "ar" ? "Switch to English" : "التبديل إلى العربية";
+  document.querySelectorAll("[data-lang-toggle], #langBtn").forEach((btn) => {
     btn.setAttribute("aria-label", nextLangTitle);
     btn.setAttribute("title", nextLangTitle);
   });
   setTheme(document.documentElement.dataset.theme || "light", false);
   const select = document.getElementById("lang");
   if (select) select.value = lang;
-  const showBtn = document.querySelector("[data-toggle]");
-  if (showBtn) {
-    const input = document.getElementById(showBtn.dataset.toggle);
-    showBtn.textContent = input && input.type === "text" ? t("auth.hide") : t("auth.show");
-  }
   const crumb = document.getElementById("crumb");
   const view = location.hash.slice(1);
   if (crumb && TITLES[view]) crumb.textContent = t(TITLES[view]);
-  try { localStorage.setItem("aisawa-lang", lang); } catch { /* file preview */ }
+  updateNotificationStats();
+  writeStorage("aisawa-lang", lang);
 }
 
 function setLang(next) {
@@ -709,9 +717,7 @@ function show(view) {
   const crumb = document.getElementById("crumb");
   if (crumb && TITLES[view]) crumb.textContent = t(TITLES[view]);
   if (location.hash !== `#${view}`) history.replaceState(null, "", `#${view}`);
-  document.body.classList.remove("nav-open");
-  const menuBtn = document.getElementById("menuBtn");
-  if (menuBtn) menuBtn.setAttribute("aria-expanded", "false");
+  closeSidebar();
   window.scrollTo(0, 0);
 }
 
@@ -726,13 +732,7 @@ document.addEventListener("click", (event) => {
     setLang(langBtn.dataset.lang);
     return;
   }
-  const langToggleBtn = event.target.closest("[data-lang-toggle]");
-  if (langToggleBtn) {
-    setLang(lang === "ar" ? "en" : "ar");
-    return;
-  }
-  const topbarLangBtn = event.target.closest("#langBtn");
-  if (topbarLangBtn) {
+  if (event.target.closest("[data-lang-toggle], #langBtn")) {
     setLang(lang === "ar" ? "en" : "ar");
     return;
   }
@@ -743,18 +743,9 @@ document.addEventListener("click", (event) => {
     input.focus();
     return;
   }
-  const toggle = event.target.closest("[data-toggle]");
-  if (toggle) {
-    const input = document.getElementById(toggle.dataset.toggle);
-    const hidden = input.type === "password";
-    input.type = hidden ? "text" : "password";
-    toggle.textContent = hidden ? t("auth.hide") : t("auth.show");
-    return;
-  }
   const pwToggle = event.target.closest("[data-toggle-pw]");
   if (pwToggle) {
-    const inputId = pwToggle.dataset.togglePw;
-    const input = document.getElementById(inputId);
+    const input = document.getElementById(pwToggle.dataset.togglePw);
     if (input) {
       const isHidden = input.type === "password";
       input.type = isHidden ? "text" : "password";
@@ -765,13 +756,11 @@ document.addEventListener("click", (event) => {
     }
     return;
   }
-  const openForgot = event.target.closest("#open-forgot-modal");
-  if (openForgot) {
+  if (event.target.closest("#open-forgot-modal")) {
     const modal = document.getElementById("forgot-modal");
     if (modal) {
       modal.hidden = false;
-      const err = document.getElementById("forgot-email-err");
-      if (err) err.hidden = true;
+      setFieldError(document.getElementById("forgot-email"), document.getElementById("forgot-email-err"), "");
       const ok = document.getElementById("forgot-success");
       if (ok) ok.hidden = true;
       const fgEmail = document.getElementById("forgot-email");
@@ -780,8 +769,7 @@ document.addEventListener("click", (event) => {
     }
     return;
   }
-  const closeForgot = event.target.closest("#close-forgot-modal");
-  if (closeForgot) {
+  if (event.target.closest("#close-forgot-modal")) {
     const modal = document.getElementById("forgot-modal");
     if (modal) modal.hidden = true;
     return;
@@ -871,163 +859,108 @@ suPassInput?.addEventListener("input", () => {
 });
 suConfirmPassInput?.addEventListener("input", validatePassMatch);
 
+function setFieldError(input, errEl, message) {
+  const wrap = input?.closest(".auth-input-wrap");
+  if (message) {
+    if (errEl) {
+      errEl.textContent = message;
+      errEl.hidden = false;
+    }
+    wrap?.classList.add("has-error");
+    return false;
+  }
+  if (errEl) errEl.hidden = true;
+  wrap?.classList.remove("has-error");
+  return true;
+}
+
+function setButtonLoading(btn, isLoading, labelText) {
+  if (!btn) return;
+  btn.disabled = isLoading;
+  const spinner = btn.querySelector(".btn-spinner");
+  const label = btn.querySelector(".btn-text");
+  if (spinner) spinner.hidden = !isLoading;
+  if (label && labelText) label.textContent = labelText;
+}
+
 document.getElementById("signup-form")?.addEventListener("submit", (event) => {
   event.preventDefault();
-  let isValid = true;
   const nameInput = document.getElementById("su-name");
   const emailInput = document.getElementById("su-email");
   const passInput = document.getElementById("su-pass");
   const confirmInput = document.getElementById("su-confirm-pass");
   const termsCheckbox = document.getElementById("su-terms");
 
-  const nameErr = document.getElementById("su-name-err");
-  const emailErr = document.getElementById("su-email-err");
-  const passErr = document.getElementById("su-pass-err");
-  const confirmErr = document.getElementById("su-confirm-err");
-  const termsErr = document.getElementById("su-terms-err");
+  const validName = setFieldError(
+    nameInput,
+    document.getElementById("su-name-err"),
+    !nameInput || nameInput.value.trim().length < 2 ? t("auth.errName") : ""
+  );
+  const validEmail = setFieldError(
+    emailInput,
+    document.getElementById("su-email-err"),
+    !emailInput || !EMAIL_RE.test(emailInput.value.trim()) ? t("auth.errEmail") : ""
+  );
+  const validPass = setFieldError(
+    passInput,
+    document.getElementById("su-pass-err"),
+    !passInput || passInput.value.length < 8 ? t("auth.errPass") : ""
+  );
+  const validConfirm = setFieldError(
+    confirmInput,
+    document.getElementById("su-confirm-err"),
+    !confirmInput || !confirmInput.value || confirmInput.value !== passInput?.value ? t("auth.errMatch") : ""
+  );
+  const validTerms = setFieldError(
+    null,
+    document.getElementById("su-terms-err"),
+    termsCheckbox && !termsCheckbox.checked ? t("auth.errTerms") : ""
+  );
 
-  // Validate Name
-  if (!nameInput || !nameInput.value.trim() || nameInput.value.trim().length < 2) {
-    if (nameErr) {
-      nameErr.textContent = t("auth.errName");
-      nameErr.hidden = false;
-    }
-    nameInput?.closest(".auth-input-wrap")?.classList.add("has-error");
-    isValid = false;
-  } else {
-    if (nameErr) nameErr.hidden = true;
-    nameInput.closest(".auth-input-wrap")?.classList.remove("has-error");
-  }
-
-  // Validate Email
-  const emailRe = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-  if (!emailInput || !emailInput.value.trim() || !emailRe.test(emailInput.value.trim())) {
-    if (emailErr) {
-      emailErr.textContent = t("auth.errEmail");
-      emailErr.hidden = false;
-    }
-    emailInput?.closest(".auth-input-wrap")?.classList.add("has-error");
-    isValid = false;
-  } else {
-    if (emailErr) emailErr.hidden = true;
-    emailInput.closest(".auth-input-wrap")?.classList.remove("has-error");
-  }
-
-  // Validate Password
-  if (!passInput || !passInput.value || passInput.value.length < 8) {
-    if (passErr) {
-      passErr.textContent = t("auth.errPass");
-      passErr.hidden = false;
-    }
-    passInput?.closest(".auth-input-wrap")?.classList.add("has-error");
-    isValid = false;
-  } else {
-    if (passErr) passErr.hidden = true;
-    passInput.closest(".auth-input-wrap")?.classList.remove("has-error");
-  }
-
-  // Validate Confirm Password
-  if (!confirmInput || !confirmInput.value || confirmInput.value !== passInput?.value) {
-    if (confirmErr) {
-      confirmErr.textContent = t("auth.errMatch");
-      confirmErr.hidden = false;
-    }
-    confirmInput?.closest(".auth-input-wrap")?.classList.add("has-error");
-    isValid = false;
-  } else {
-    if (confirmErr) confirmErr.hidden = true;
-    confirmInput.closest(".auth-input-wrap")?.classList.remove("has-error");
-  }
-
-  // Validate Terms
-  if (termsCheckbox && !termsCheckbox.checked) {
-    if (termsErr) {
-      termsErr.textContent = t("auth.errTerms");
-      termsErr.hidden = false;
-    }
-    isValid = false;
-  } else if (termsErr) {
-    termsErr.hidden = true;
-  }
-
-  if (!isValid) return;
+  if (!validName || !validEmail || !validPass || !validConfirm || !validTerms) return;
 
   const btn = document.getElementById("su-submit-btn");
-  const spinner = btn?.querySelector(".btn-spinner");
-  const label = btn?.querySelector(".btn-text");
-  if (btn) btn.disabled = true;
-  if (spinner) spinner.hidden = false;
-  if (label) label.textContent = t("auth.loadingCreating");
+  setButtonLoading(btn, true, t("auth.loadingCreating"));
 
   setTimeout(() => {
-    if (btn) btn.disabled = false;
-    if (spinner) spinner.hidden = true;
-    if (label) label.textContent = t("auth.signupSubmit");
+    setButtonLoading(btn, false, t("auth.signupSubmit"));
     showAuthToast(t("auth.successSignup"));
-    setTimeout(() => {
-      show("dashboard");
-    }, 500);
+    setTimeout(() => show("dashboard"), 500);
   }, 700);
 });
 
 document.getElementById("login-form")?.addEventListener("submit", (event) => {
   event.preventDefault();
-  let isValid = true;
   const emailInput = document.getElementById("login-email");
   const passInput = document.getElementById("login-pass");
   const rememberChk = document.getElementById("login-remember");
 
-  const emailErr = document.getElementById("login-email-err");
-  const passErr = document.getElementById("login-pass-err");
+  const validEmail = setFieldError(
+    emailInput,
+    document.getElementById("login-email-err"),
+    !emailInput || !EMAIL_RE.test(emailInput.value.trim()) ? t("auth.errEmail") : ""
+  );
+  const validPass = setFieldError(
+    passInput,
+    document.getElementById("login-pass-err"),
+    !passInput || !passInput.value ? t("auth.errLoginPass") : ""
+  );
 
-  const emailRe = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-  if (!emailInput || !emailInput.value.trim() || !emailRe.test(emailInput.value.trim())) {
-    if (emailErr) {
-      emailErr.textContent = t("auth.errEmail");
-      emailErr.hidden = false;
-    }
-    emailInput?.closest(".auth-input-wrap")?.classList.add("has-error");
-    isValid = false;
+  if (!validEmail || !validPass) return;
+
+  if (rememberChk?.checked) {
+    writeStorage("aisawa-remember-email", emailInput.value.trim());
   } else {
-    if (emailErr) emailErr.hidden = true;
-    emailInput.closest(".auth-input-wrap")?.classList.remove("has-error");
-  }
-
-  if (!passInput || !passInput.value) {
-    if (passErr) {
-      passErr.textContent = t("auth.errLoginPass");
-      passErr.hidden = false;
-    }
-    passInput?.closest(".auth-input-wrap")?.classList.add("has-error");
-    isValid = false;
-  } else {
-    if (passErr) passErr.hidden = true;
-    passInput.closest(".auth-input-wrap")?.classList.remove("has-error");
-  }
-
-  if (!isValid) return;
-
-  if (rememberChk && rememberChk.checked) {
-    try { localStorage.setItem("aisawa-remember-email", emailInput.value.trim()); } catch {}
-  } else {
-    try { localStorage.removeItem("aisawa-remember-email"); } catch {}
+    removeStorage("aisawa-remember-email");
   }
 
   const btn = document.getElementById("login-submit-btn");
-  const spinner = btn?.querySelector(".btn-spinner");
-  const label = btn?.querySelector(".btn-text");
-  if (btn) btn.disabled = true;
-  if (spinner) spinner.hidden = false;
-  if (label) label.textContent = t("auth.loadingSigning");
+  setButtonLoading(btn, true, t("auth.loadingSigning"));
 
   setTimeout(() => {
-    if (btn) btn.disabled = false;
-    if (spinner) spinner.hidden = true;
-    if (label) label.textContent = t("auth.loginSubmit");
+    setButtonLoading(btn, false, t("auth.loginSubmit"));
     showAuthToast(t("auth.successLogin"));
-    setTimeout(() => {
-      show("dashboard");
-    }, 500);
+    setTimeout(() => show("dashboard"), 500);
   }, 700);
 });
 
@@ -1038,28 +971,14 @@ document.getElementById("forgot-form")?.addEventListener("submit", (event) => {
   const successAlert = document.getElementById("forgot-success");
   const btn = document.getElementById("forgot-submit-btn");
 
-  const emailRe = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-  if (!emailInput || !emailInput.value.trim() || !emailRe.test(emailInput.value.trim())) {
-    if (emailErr) {
-      emailErr.textContent = t("auth.errEmail");
-      emailErr.hidden = false;
-    }
+  if (!setFieldError(emailInput, emailErr, !emailInput || !EMAIL_RE.test(emailInput.value.trim()) ? t("auth.errEmail") : "")) {
     return;
   }
-  if (emailErr) emailErr.hidden = true;
 
-  if (btn) {
-    btn.disabled = true;
-    const sp = btn.querySelector(".btn-spinner");
-    if (sp) sp.hidden = false;
-  }
+  setButtonLoading(btn, true);
 
   setTimeout(() => {
-    if (btn) {
-      btn.disabled = false;
-      const sp = btn.querySelector(".btn-spinner");
-      if (sp) sp.hidden = true;
-    }
+    setButtonLoading(btn, false);
     if (successAlert) successAlert.hidden = false;
     showAuthToast(t("auth.resetSuccess"));
     setTimeout(() => {
@@ -1069,28 +988,24 @@ document.getElementById("forgot-form")?.addEventListener("submit", (event) => {
   }, 800);
 });
 
-try {
-  const savedEmail = localStorage.getItem("aisawa-remember-email");
-  if (savedEmail) {
-    const loginEmail = document.getElementById("login-email");
-    if (loginEmail) loginEmail.value = savedEmail;
-  }
-} catch {}
+const savedEmail = readStorage("aisawa-remember-email");
+if (savedEmail) {
+  const loginEmail = document.getElementById("login-email");
+  if (loginEmail) loginEmail.value = savedEmail;
+}
 document.getElementById("lang")?.addEventListener("change", (event) => setLang(event.target.value));
 document.getElementById("theme")?.addEventListener("change", (event) => {
   setTheme(event.target.checked ? "light" : "dark");
 });
 function updateNotificationStats() {
-  const notes = document.querySelectorAll(".note");
   const unreadCount = document.querySelectorAll(".note:not(.read)").length;
   const counterEl = document.getElementById("note-active-counter");
   if (counterEl) {
-    const isAr = document.documentElement.lang === "ar";
     if (unreadCount === 0) {
-      counterEl.textContent = isAr ? "لا توجد تنبيهات جديدة" : "All Caught Up";
+      counterEl.textContent = t("note.allRead");
       counterEl.classList.add("all-read");
     } else {
-      counterEl.textContent = isAr ? `${unreadCount} نشطة` : `${unreadCount} Active`;
+      counterEl.textContent = lang === "ar" ? `${unreadCount} نشطة` : `${unreadCount} Active`;
       counterEl.classList.remove("all-read");
     }
   }
@@ -1180,24 +1095,10 @@ document.getElementById("chat-form")?.addEventListener("submit", (event) => {
 });
 
 window.addEventListener("hashchange", () => show(location.hash.slice(1)));
-const initialTheme = storedTheme() || (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+const initialTheme = readStorage("aisawa-theme") || (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
 setTheme(initialTheme, false);
 applyLang();
 show(location.hash.slice(1) || "landing");
-
-const menuBtn = document.getElementById("menuBtn");
-const sideCloseBtn = document.getElementById("sideCloseBtn");
-const scrim = document.querySelector(".scrim");
-
-function closeSidebar() {
-  document.body.classList.remove("nav-open");
-  menuBtn?.setAttribute("aria-expanded", "false");
-}
-
-function toggleSidebar() {
-  const isOpen = document.body.classList.toggle("nav-open");
-  menuBtn?.setAttribute("aria-expanded", isOpen ? "true" : "false");
-}
 
 menuBtn?.addEventListener("click", (e) => {
   e.stopPropagation();
