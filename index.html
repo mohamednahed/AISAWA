@@ -797,7 +797,7 @@ cursor.execute(query, (username,))</code>
   </div>
 
   <!-- FLOATING SUCCESS/FEEDBACK TOAST -->
-  <div class="auth-toast-banner" id="auth-toast" hidden>
+  <div class="auth-toast-banner" id="auth-toast" role="status" aria-live="polite" hidden>
     <svg class="ico toast-ico"><use href="#i-shield-check"/></svg>
     <span class="toast-text" id="auth-toast-msg"></span>
   </div>
@@ -830,9 +830,9 @@ cursor.execute(query, (username,))</code>
           <img src="/logo.svg" alt="AISAWA Logo" class="topbar-logo-img">
         </button>
         <strong id="crumb">Dashboard</strong>
-        <input class="search" type="search" data-i18n-ph="search.ph" data-i18n-aria="search.aria" placeholder="Search reports" aria-label="Search reports">
+        <input class="search" id="topbar-search" type="search" data-i18n-ph="search.ph" data-i18n-aria="search.aria" placeholder="Search reports" aria-label="Search reports">
         <button class="icon-btn theme-toggle" type="button" data-theme-toggle aria-label="Switch to dark mode" title="Switch to dark mode"><svg class="ico"><use href="#i-moon"/></svg></button>
-        <button class="icon-btn" data-go="notifications" data-i18n-aria="bell.aria" aria-label="Notifications"><svg class="ico"><use href="#i-bell"/></svg><span class="dot"></span></button>
+        <button class="icon-btn" data-go="notifications" data-i18n-aria="bell.aria" aria-label="Notifications"><svg class="ico"><use href="#i-bell"/></svg><span class="dot"></span><span class="bell-count" id="bell-count-badge" hidden>3</span></button>
         <button class="avatar" data-go="settings" data-i18n-aria="profile.aria" aria-label="Eng.Hatem Husam"><svg aria-hidden="true"><use href="#i-avatar"/></svg></button>
         <button class="btn small" data-go="new-scan" data-i18n="nav.newScan">New scan</button>
         <div class="topbar-actions">
@@ -843,138 +843,177 @@ cursor.execute(query, (username,))</code>
       </header>
 
       <section class="page" data-screen="dashboard" hidden>
-        <div class="page-head"><div><h1 data-i18n="nav.dashboard">Dashboard</h1><p data-i18n="dash.sub">Scans, open findings, and the latest reports.</p></div></div>
-        <div class="statline">
-          <div><span data-i18n="stat.scans">Security scans</span><strong>124</strong></div>
-          <div><span data-i18n="stat.completed">Completed</span><strong>118</strong></div>
-          <div><span data-i18n="stat.open">Open findings</span><strong>42</strong></div>
-          <div class="alert"><span data-i18n="stat.critical">Critical</span><strong>3</strong></div>
-        </div>
-        <div class="split">
-          <section class="panel chart-panel">
-            <div class="panel-head">
-              <h2 data-i18n="chart.title">Scanning activity</h2>
-              <span class="chart-badge">+18% this month</span>
+        <div class="page-head">
+          <div>
+            <div class="head-badge-row">
+              <h1 data-i18n="nav.dashboard">Dashboard</h1>
+              <span class="demo-pill" data-i18n="demo.dashHint">Local demonstration metrics · Backend API not connected</span>
             </div>
-            <svg class="chart" viewBox="0 0 560 180" role="img" preserveAspectRatio="none">
-              <defs>
-                <linearGradient id="chartAreaGrad" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stop-color="var(--accent)" stop-opacity="0.32"/>
-                  <stop offset="65%" stop-color="var(--accent)" stop-opacity="0.08"/>
-                  <stop offset="100%" stop-color="var(--accent)" stop-opacity="0.0"/>
-                </linearGradient>
-                <filter id="chartGlow" x="-20%" y="-20%" width="140%" height="140%">
-                  <feDropShadow dx="0" dy="2" stdDeviation="3.5" flood-color="var(--accent)" flood-opacity="0.5"/>
-                </filter>
-              </defs>
-              <g class="chart-guides">
-                <line x1="16" y1="30" x2="544" y2="30"/>
-                <line x1="16" y1="75" x2="544" y2="75"/>
-                <line x1="16" y1="120" x2="544" y2="120"/>
-                <line x1="16" y1="160" x2="544" y2="160" class="baseline"/>
-              </g>
-              <polygon class="chart-area" fill="url(#chartAreaGrad)" points="16,140 80,118 150,124 220,86 290,96 360,52 430,70 500,40 544,46 544,160 16,160"/>
-              <polyline fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" filter="url(#chartGlow)" points="16,140 80,118 150,124 220,86 290,96 360,52 430,70 500,40 544,46"/>
-              <g class="chart-pts">
-                <circle cx="16" cy="140" r="3.5"/>
-                <circle cx="80" cy="118" r="3.5"/>
-                <circle cx="150" cy="124" r="3.5"/>
-                <circle cx="220" cy="86" r="4"/>
-                <circle cx="290" cy="96" r="4"/>
-                <circle cx="360" cy="52" r="4"/>
-                <circle cx="430" cy="70" r="4"/>
-                <circle cx="500" cy="40" r="5.5" class="peak-node"/>
-                <circle cx="544" cy="46" r="4"/>
-              </g>
-            </svg>
-            <div class="axis"><span>05 Oct</span><span>12 Oct</span><span>19 Oct</span><span>26 Oct</span><span>02 Nov</span></div>
-          </section>
-          <section class="panel">
-            <h2 data-i18n="sev.title">Severity</h2>
-            <div class="severity">
-              <div class="donut-wrap">
-                <div class="donut" aria-hidden="true">
-                  <div class="donut-core">
-                    <span class="donut-count">42</span>
-                    <span class="donut-sub" data-i18n="sev.total">Total</span>
+            <p data-i18n="dash.sub">Scans, open findings, and the latest reports.</p>
+          </div>
+          <div class="ui-state-switcher" role="group" aria-label="Preview states">
+            <button class="chip is-on" type="button" data-dash-state="ready" data-i18n="ui.stateReady">Data view</button>
+            <button class="chip" type="button" data-dash-state="loading" data-i18n="ui.stateLoading">Loading</button>
+            <button class="chip" type="button" data-dash-state="empty" data-i18n="ui.stateEmpty">Empty</button>
+            <button class="chip" type="button" data-dash-state="error" data-i18n="ui.stateError">Error</button>
+          </div>
+        </div>
+
+        <section class="panel ui-state-box" id="dash-state-box" hidden aria-live="polite">
+          <div class="ui-state-spinner" id="dash-state-spinner" hidden></div>
+          <h2 id="dash-state-title"></h2>
+          <p id="dash-state-desc"></p>
+          <button class="btn ghost small" type="button" id="dash-state-action" hidden></button>
+        </section>
+
+        <div id="dash-content">
+          <div class="statline">
+            <div><span data-i18n="stat.scans">Security scans</span><strong>124</strong></div>
+            <div><span data-i18n="stat.completed">Completed</span><strong>118</strong></div>
+            <div><span data-i18n="stat.open">Open findings</span><strong>42</strong></div>
+            <div class="alert"><span data-i18n="stat.critical">Critical</span><strong>3</strong></div>
+          </div>
+          <div class="split">
+            <section class="panel chart-panel">
+              <div class="panel-head">
+                <h2 data-i18n="chart.title">Scanning activity</h2>
+                <span class="chart-badge" data-i18n="chart.badgeDemo">+18% (Demo)</span>
+              </div>
+              <div class="chart-stage">
+                <svg class="chart" viewBox="0 0 560 180" role="img" preserveAspectRatio="none">
+                  <defs>
+                    <linearGradient id="chartAreaGrad" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stop-color="var(--accent)" stop-opacity="0.32"/>
+                      <stop offset="65%" stop-color="var(--accent)" stop-opacity="0.08"/>
+                      <stop offset="100%" stop-color="var(--accent)" stop-opacity="0.0"/>
+                    </linearGradient>
+                    <filter id="chartGlow" x="-20%" y="-20%" width="140%" height="140%">
+                      <feDropShadow dx="0" dy="2" stdDeviation="3.5" flood-color="var(--accent)" flood-opacity="0.5"/>
+                    </filter>
+                  </defs>
+                  <g class="chart-guides">
+                    <line x1="16" y1="30" x2="544" y2="30"/>
+                    <line x1="16" y1="75" x2="544" y2="75"/>
+                    <line x1="16" y1="120" x2="544" y2="120"/>
+                    <line x1="16" y1="160" x2="544" y2="160" class="baseline"/>
+                  </g>
+                  <polygon class="chart-area" fill="url(#chartAreaGrad)" points="16,140 80,118 150,124 220,86 290,96 360,52 430,70 500,40 544,46 544,160 16,160"/>
+                  <polyline fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" filter="url(#chartGlow)" points="16,140 80,118 150,124 220,86 290,96 360,52 430,70 500,40 544,46"/>
+                  <g class="chart-pts">
+                    <circle cx="16" cy="140" r="3.5" tabindex="0" data-date="05 Oct" data-scans="6"/>
+                    <circle cx="80" cy="118" r="3.5" tabindex="0" data-date="08 Oct" data-scans="11"/>
+                    <circle cx="150" cy="124" r="3.5" tabindex="0" data-date="12 Oct" data-scans="9"/>
+                    <circle cx="220" cy="86" r="4" tabindex="0" data-date="16 Oct" data-scans="16"/>
+                    <circle cx="290" cy="96" r="4" tabindex="0" data-date="19 Oct" data-scans="14"/>
+                    <circle cx="360" cy="52" r="4" tabindex="0" data-date="23 Oct" data-scans="21"/>
+                    <circle cx="430" cy="70" r="4" tabindex="0" data-date="26 Oct" data-scans="18"/>
+                    <circle cx="500" cy="40" r="5.5" class="peak-node" tabindex="0" data-date="29 Oct" data-scans="24"/>
+                    <circle cx="544" cy="46" r="4" tabindex="0" data-date="02 Nov" data-scans="22"/>
+                  </g>
+                </svg>
+                <div class="chart-tooltip" id="dash-chart-tooltip" hidden></div>
+              </div>
+              <div class="axis"><span>05 Oct</span><span>12 Oct</span><span>19 Oct</span><span>26 Oct</span><span>02 Nov</span></div>
+            </section>
+            <section class="panel">
+              <h2 data-i18n="sev.title">Severity</h2>
+              <div class="severity">
+                <div class="donut-wrap">
+                  <div class="donut" aria-hidden="true">
+                    <div class="donut-core">
+                      <span class="donut-count">42</span>
+                      <span class="donut-sub" data-i18n="sev.total">Total</span>
+                    </div>
                   </div>
                 </div>
+                <ul class="legend">
+                  <li class="sev-row critical">
+                    <div class="sev-meta">
+                      <i class="sw critical"></i>
+                      <span class="sev-name" data-i18n="sev.critical">Critical</span>
+                    </div>
+                    <div class="sev-bar"><div class="sev-fill" style="width: 7%"></div></div>
+                    <div class="sev-stats">
+                      <strong class="sev-count">3</strong>
+                      <span class="sev-pct">7%</span>
+                    </div>
+                  </li>
+                  <li class="sev-row high">
+                    <div class="sev-meta">
+                      <i class="sw high"></i>
+                      <span class="sev-name" data-i18n="sev.high">High</span>
+                    </div>
+                    <div class="sev-bar"><div class="sev-fill" style="width: 29%"></div></div>
+                    <div class="sev-stats">
+                      <strong class="sev-count">12</strong>
+                      <span class="sev-pct">29%</span>
+                    </div>
+                  </li>
+                  <li class="sev-row medium">
+                    <div class="sev-meta">
+                      <i class="sw medium"></i>
+                      <span class="sev-name" data-i18n="sev.medium">Medium</span>
+                    </div>
+                    <div class="sev-bar"><div class="sev-fill" style="width: 36%"></div></div>
+                    <div class="sev-stats">
+                      <strong class="sev-count">15</strong>
+                      <span class="sev-pct">36%</span>
+                    </div>
+                  </li>
+                  <li class="sev-row low">
+                    <div class="sev-meta">
+                      <i class="sw low"></i>
+                      <span class="sev-name" data-i18n="sev.low">Low</span>
+                    </div>
+                    <div class="sev-bar"><div class="sev-fill" style="width: 29%"></div></div>
+                    <div class="sev-stats">
+                      <strong class="sev-count">12</strong>
+                      <span class="sev-pct">29%</span>
+                    </div>
+                  </li>
+                </ul>
               </div>
-              <ul class="legend">
-                <li class="sev-row critical">
-                  <div class="sev-meta">
-                    <i class="sw critical"></i>
-                    <span class="sev-name" data-i18n="sev.critical">Critical</span>
-                  </div>
-                  <div class="sev-bar"><div class="sev-fill" style="width: 7%"></div></div>
-                  <div class="sev-stats">
-                    <strong class="sev-count">3</strong>
-                    <span class="sev-pct">7%</span>
-                  </div>
-                </li>
-                <li class="sev-row high">
-                  <div class="sev-meta">
-                    <i class="sw high"></i>
-                    <span class="sev-name" data-i18n="sev.high">High</span>
-                  </div>
-                  <div class="sev-bar"><div class="sev-fill" style="width: 29%"></div></div>
-                  <div class="sev-stats">
-                    <strong class="sev-count">12</strong>
-                    <span class="sev-pct">29%</span>
-                  </div>
-                </li>
-                <li class="sev-row medium">
-                  <div class="sev-meta">
-                    <i class="sw medium"></i>
-                    <span class="sev-name" data-i18n="sev.medium">Medium</span>
-                  </div>
-                  <div class="sev-bar"><div class="sev-fill" style="width: 36%"></div></div>
-                  <div class="sev-stats">
-                    <strong class="sev-count">15</strong>
-                    <span class="sev-pct">36%</span>
-                  </div>
-                </li>
-                <li class="sev-row low">
-                  <div class="sev-meta">
-                    <i class="sw low"></i>
-                    <span class="sev-name" data-i18n="sev.low">Low</span>
-                  </div>
-                  <div class="sev-bar"><div class="sev-fill" style="width: 29%"></div></div>
-                  <div class="sev-stats">
-                    <strong class="sev-count">12</strong>
-                    <span class="sev-pct">29%</span>
-                  </div>
-                </li>
+            </section>
+          </div>
+          <div class="split">
+            <section class="panel">
+              <h2 data-i18n="activity.title">Recent activity</h2>
+              <table>
+                <thead><tr><th data-i18n="col.target">Target</th><th data-i18n="col.status">Status</th><th data-i18n="col.date">Date</th><th></th></tr></thead>
+                <tbody id="dash-activity-body">
+                  <tr class="clickable" data-go="progress" tabindex="0"><td>api.example.com</td><td><span class="badge" data-i18n="st.running">Running</span></td><td>01/11/2026</td><td data-i18n="col.view">View</td></tr>
+                  <tr class="clickable" data-go="report" tabindex="0"><td>billing.py</td><td><span class="badge ok" data-i18n="st.completed">Completed</span></td><td>28/10/2026</td><td data-i18n="col.report">Report</td></tr>
+                  <tr class="clickable" data-go="report" tabindex="0"><td>shop.example.com</td><td><span class="badge critical" data-i18n="st.critical">Critical</span></td><td>21/10/2026</td><td data-i18n="col.report">Report</td></tr>
+                  <tr><td>legacy.example.com</td><td><span class="badge fail" data-i18n="st.failed">Failed</span></td><td>12/10/2026</td><td></td></tr>
+                </tbody>
+              </table>
+              <p class="inline-empty" id="dash-activity-empty" data-i18n="dash.emptyActivity" hidden>No recent scans match your search.</p>
+            </section>
+            <section class="panel">
+              <h2 data-i18n="reports.title">Recent reports</h2>
+              <ul class="report-list" id="dash-reports-list">
+                <li><button type="button" data-go="report">api.example.com<small data-i18n="rep.1">3 critical · 28/10/2026</small></button></li>
+                <li><button type="button" data-go="report">checkout.js<small data-i18n="rep.2">1 high · 21/10/2026</small></button></li>
+                <li><button type="button" data-go="vulnerability" data-finding="sqli"><span data-i18n="find.sqli">SQL injection on login</span><small data-i18n="rep.3">Critical · details</small></button></li>
               </ul>
-            </div>
-          </section>
-        </div>
-        <div class="split">
-          <section class="panel">
-            <h2 data-i18n="activity.title">Recent activity</h2>
-            <table>
-              <thead><tr><th data-i18n="col.target">Target</th><th data-i18n="col.status">Status</th><th data-i18n="col.date">Date</th><th></th></tr></thead>
-              <tbody>
-                <tr class="clickable" data-go="progress"><td>api.example.com</td><td><span class="badge" data-i18n="st.running">Running</span></td><td>01/11/2026</td><td data-i18n="col.view">View</td></tr>
-                <tr class="clickable" data-go="report"><td>billing.py</td><td><span class="badge ok" data-i18n="st.completed">Completed</span></td><td>28/10/2026</td><td data-i18n="col.report">Report</td></tr>
-                <tr class="clickable" data-go="report"><td>shop.example.com</td><td><span class="badge critical" data-i18n="st.critical">Critical</span></td><td>21/10/2026</td><td data-i18n="col.report">Report</td></tr>
-                <tr><td>legacy.example.com</td><td><span class="badge fail" data-i18n="st.failed">Failed</span></td><td>12/10/2026</td><td></td></tr>
-              </tbody>
-            </table>
-          </section>
-          <section class="panel">
-            <h2 data-i18n="reports.title">Recent reports</h2>
-            <ul class="report-list">
-              <li><button data-go="report">api.example.com<small data-i18n="rep.1">3 critical · 28/10/2026</small></button></li>
-              <li><button data-go="report">checkout.js<small data-i18n="rep.2">1 high · 21/10/2026</small></button></li>
-              <li><button data-go="vulnerability"><span data-i18n="find.sqli">SQL injection on login</span><small data-i18n="rep.3">Critical · details</small></button></li>
-            </ul>
-          </section>
+              <p class="inline-empty" id="dash-reports-empty" data-i18n="dash.emptyReports" hidden>No reports match your search.</p>
+            </section>
+          </div>
         </div>
       </section>
 
       <section class="page" data-screen="new-scan" hidden>
-        <div class="page-head"><div><h1 data-i18n="nav.newScan">New scan</h1><p data-i18n="scan.sub">Provide an address, project files, or a code snippet.</p></div></div>
+        <div class="page-head">
+          <div>
+            <div class="head-badge-row">
+              <h1 data-i18n="nav.newScan">New scan</h1>
+              <span class="demo-pill" data-i18n="demo.scanHint">Frontend validation only · Files stay on your device (no server upload)</span>
+            </div>
+            <p data-i18n="scan.sub">Provide an address, project files, or a code snippet.</p>
+          </div>
+        </div>
+        <div class="scan-error-box" id="scan-error-box" role="alert" hidden></div>
+        <div class="scan-status-box" id="scan-status-box" role="status" aria-live="polite" hidden></div>
         <div class="scan-grid">
           <section class="panel">
             <h2 data-i18n="scan.url">Website address</h2>
@@ -984,10 +1023,17 @@ cursor.execute(query, (username,))</code>
           </section>
           <section class="panel">
             <h2 data-i18n="scan.files">Project files</h2>
-            <label class="drop" id="drop">
+            <label class="drop" id="drop" tabindex="0">
               <span><strong data-i18n="scan.drop">Drop Python or JavaScript files</strong><br><span id="file-label" data-i18n="scan.fileHint">or choose them from this computer</span></span>
               <input id="file" type="file" accept=".py,.js,.jsx,.ts" multiple hidden>
             </label>
+            <div class="scan-files-wrap" id="scan-files-wrap" hidden>
+              <div class="scan-files-head">
+                <strong data-i18n="scan.selectedTitle">Selected project files</strong>
+                <button class="tiny" type="button" id="scan-files-clear" data-i18n="scan.clearFiles">Clear all</button>
+              </div>
+              <ul class="scan-file-list" id="scan-file-list"></ul>
+            </div>
           </section>
         </div>
         <section class="panel">
@@ -995,7 +1041,7 @@ cursor.execute(query, (username,))</code>
           <label for="snippet" data-i18n="scan.source">Source</label>
           <textarea id="snippet" data-i18n-ph="scan.pastePh" placeholder="Paste a source fragment here"></textarea>
           <div class="consent"><input id="own" type="checkbox" checked><label for="own" data-i18n="scan.own">This target belongs to the account owner.</label></div>
-          <div style="margin-top:16px"><button class="btn" type="button" data-go="progress" data-i18n="scan.start">Start scan</button></div>
+          <div style="margin-top:16px"><button class="btn" type="button" id="scan-start-btn" data-i18n="scan.start">Start scan</button></div>
         </section>
       </section>
 
@@ -1042,9 +1088,22 @@ cursor.execute(query, (username,))</code>
       </section>
 
       <section class="page" data-screen="report" hidden>
+        <div class="print-only-header" id="report-print-header">
+          <div>
+            <strong data-i18n="report.printMeta">AISAWA Security Audit Report · Local Demonstration</strong>
+            <div>api.example.com · 28/10/2026</div>
+          </div>
+          <img src="/logo.svg" alt="AISAWA" class="print-logo">
+        </div>
         <div class="page-head">
-          <div><h1 data-i18n="report.title">Security report</h1><p>api.example.com · 28/10/2026</p></div>
-          <button class="btn ghost small" type="button" data-i18n="report.pdf">Download PDF</button>
+          <div>
+            <div class="head-badge-row">
+              <h1 data-i18n="report.title">Security report</h1>
+              <span class="demo-pill" data-i18n="demo.reportHint">Local Demo Report · Print preview uses local sample findings</span>
+            </div>
+            <p>api.example.com · 28/10/2026</p>
+          </div>
+          <button class="btn ghost small" type="button" id="report-print-btn" data-i18n="report.printBtn">Print / Save PDF (Demo)</button>
         </div>
         <div class="statline">
           <div><span data-i18n="report.findings">Findings</span><strong>24</strong></div>
@@ -1075,21 +1134,34 @@ cursor.execute(query, (username,))</code>
           </section>
           <section class="panel insight">
             <h2 data-i18n="report.insightTitle">Note</h2>
-            <p data-i18n="report.insight">Read the login finding first. The note explains the impact and a safer query shape.</p>
-            <button class="btn small" type="button" data-go="vulnerability" data-i18n="report.open">Open finding</button>
+            <p data-i18n="report.insight">Each finding shows the wrong code, the correct writing from the language reference and its latest update, and the opening that remains if the code stays.</p>
+            <button class="btn small" type="button" data-go="vulnerability" data-finding="sqli" data-i18n="report.open">Open finding</button>
           </section>
         </div>
         <section class="panel">
-          <h2 data-i18n="report.table">Prioritized findings</h2>
+          <div class="report-table-head">
+            <h2 data-i18n="report.table">Prioritized findings</h2>
+            <div class="chips report-sev-filters" role="group">
+              <button class="chip is-on" type="button" data-report-sev="all" data-i18n="filter.all">All</button>
+              <button class="chip" type="button" data-report-sev="critical" data-i18n="sev.critical">Critical</button>
+              <button class="chip" type="button" data-report-sev="high" data-i18n="sev.high">High</button>
+              <button class="chip" type="button" data-report-sev="medium" data-i18n="sev.medium">Medium</button>
+              <button class="chip" type="button" data-report-sev="low" data-i18n="sev.low">Low</button>
+            </div>
+          </div>
           <table>
             <thead><tr><th data-i18n="col.finding">Finding</th><th data-i18n="col.category">Category</th><th data-i18n="col.severity">Severity</th><th></th></tr></thead>
-            <tbody>
-              <tr class="clickable" data-go="vulnerability"><td data-i18n="find.sqli">SQL injection on login</td><td>SQLi</td><td><span class="badge critical" data-i18n="sev.critical">Critical</span></td><td data-i18n="col.details">Details</td></tr>
-              <tr class="clickable" data-go="vulnerability"><td data-i18n="find.xss">Script reflected in search</td><td>XSS</td><td><span class="badge high" data-i18n="sev.high">High</span></td><td data-i18n="col.details">Details</td></tr>
-              <tr class="clickable" data-go="vulnerability"><td data-i18n="find.csrf">State-changing request without a check</td><td>CSRF</td><td><span class="badge medium" data-i18n="sev.medium">Medium</span></td><td data-i18n="col.details">Details</td></tr>
-              <tr class="clickable" data-go="vulnerability"><td data-i18n="find.info">Verbose error on the login form</td><td>Info</td><td><span class="badge low" data-i18n="sev.low">Low</span></td><td data-i18n="col.details">Details</td></tr>
+            <tbody id="report-findings-body">
+              <tr class="clickable" data-go="vulnerability" data-finding="sqli" data-severity="critical" tabindex="0"><td data-i18n="find.sqli">SQL injection on login</td><td>SQLi</td><td><span class="badge critical" data-i18n="sev.critical">Critical</span></td><td data-i18n="col.details">Details</td></tr>
+              <tr class="clickable" data-go="vulnerability" data-finding="xss" data-severity="high" tabindex="0"><td data-i18n="find.xss">Script reflected in search</td><td>XSS</td><td><span class="badge high" data-i18n="sev.high">High</span></td><td data-i18n="col.details">Details</td></tr>
+              <tr class="clickable" data-go="vulnerability" data-finding="csrf" data-severity="medium" tabindex="0"><td data-i18n="find.csrf">State-changing request without a check</td><td>CSRF</td><td><span class="badge medium" data-i18n="sev.medium">Medium</span></td><td data-i18n="col.details">Details</td></tr>
+              <tr class="clickable" data-go="vulnerability" data-finding="info" data-severity="low" tabindex="0"><td data-i18n="find.info">Verbose error on the login form</td><td>Info</td><td><span class="badge low" data-i18n="sev.low">Low</span></td><td data-i18n="col.details">Details</td></tr>
             </tbody>
           </table>
+          <div class="ui-state-box is-empty" id="report-empty-state" hidden>
+            <p data-i18n="report.filterEmpty">No findings match the selected severity filter.</p>
+            <button class="btn ghost small" type="button" id="report-reset-filter" data-i18n="report.showAll">Show all findings</button>
+          </div>
         </section>
       </section>
 
@@ -1097,49 +1169,66 @@ cursor.execute(query, (username,))</code>
         <div class="page-head">
           <div>
             <button class="tiny" type="button" data-go="report" data-i18n="vuln.back">Back to report</button>
-            <h1 data-i18n="find.sqli">SQL injection on login</h1>
-            <p data-i18n="vuln.sub">Python · login.py · the line the scanner marked</p>
+            <h1 id="vuln-title" data-i18n="find.sqli">SQL injection on login</h1>
+            <p id="vuln-subtitle" data-i18n="vuln.sub">Python · login.py · the line the scanner marked</p>
           </div>
-          <span class="badge critical" data-i18n="sev.critical">Critical</span>
+          <span class="badge critical" id="vuln-sev-badge" data-i18n="sev.critical">Critical</span>
         </div>
         <section class="panel">
           <h2 data-i18n="vuln.wrongTitle">The code that is wrong</h2>
-          <pre class="code">username = request.form["username"]
+          <pre class="code" id="vuln-wrong-code">username = request.form["username"]
 query = "SELECT id FROM users WHERE name = '" + username + "'"
 cursor.execute(query)</pre>
         </section>
         <section class="panel">
           <h2 data-i18n="vuln.stayTitle">If this code stays</h2>
-          <p data-i18n="vuln.stayBody">It leaves a SQL injection opening. The database can be asked to do more than look up one account, so records can be read or changed by someone who does not own them.</p>
+          <p id="vuln-stay-body" data-i18n="vuln.stayBody">It leaves a SQL injection opening. The database can be asked to do more than look up one account, so records can be read or changed by someone who does not own them.</p>
         </section>
         <section class="panel">
           <h2 data-i18n="vuln.guideTitle">According to the language reference and the latest update</h2>
-          <p data-i18n="vuln.guideBody">The current Python documentation keeps the statement fixed and passes the value beside it. The correct writing is:</p>
-          <pre class="code">username = request.form["username"]
+          <p id="vuln-guide-body" data-i18n="vuln.guideBody">The current Python documentation keeps the statement fixed and passes the value beside it. The correct writing is:</p>
+          <pre class="code" id="vuln-fixed-code">username = request.form["username"]
 query = "SELECT id FROM users WHERE name = ?"
 cursor.execute(query, (username,))</pre>
-          <p class="cite" data-i18n="vuln.source">Source: Python language reference, current release.</p>
-          <button class="btn small" type="button" data-go="chat" data-i18n="vuln.ask">Ask the assistant</button>
+          <p class="cite" id="vuln-source-cite" data-i18n="vuln.source">Source: Python language reference, current release.</p>
+          <div class="vuln-actions-row">
+            <button class="btn small" type="button" data-go="chat" data-i18n="vuln.ask">Ask the assistant</button>
+            <button class="btn ghost small" type="button" id="vuln-copy-fix" data-i18n="vuln.copyFix">Copy safe snippet</button>
+          </div>
         </section>
       </section>
 
       <section class="page" data-screen="chat" hidden>
-        <div class="page-head"><div><h1 data-i18n="chat.title">Assistant</h1><p data-i18n="chat.sub">Ask about a finding from this audit.</p></div></div>
+        <div class="page-head">
+          <div>
+            <div class="head-badge-row">
+              <h1 data-i18n="chat.title">Assistant</h1>
+              <span class="demo-pill" data-i18n="demo.assistantHint">Local Demo Mode · Fixed sample replies (AI backend not connected)</span>
+            </div>
+            <p data-i18n="chat.sub">Ask about a finding from this audit.</p>
+          </div>
+          <button class="btn ghost small" type="button" id="chat-clear-btn" data-i18n="chat.clear">Clear thread</button>
+        </div>
         <div class="chat">
           <section class="panel threads">
             <h2 data-i18n="chat.threads">Threads</h2>
-            <button class="is-on" type="button"><span data-i18n="chat.t1">Login finding</span><small>SQLi</small></button>
-            <button type="button"><span data-i18n="chat.t2">Search box</span><small>XSS</small></button>
-            <button type="button"><span data-i18n="chat.t3">Profile update</span><small>CSRF</small></button>
+            <button class="is-on" type="button" data-thread="sqli"><span data-i18n="chat.t1">Login finding</span><small>SQLi</small></button>
+            <button type="button" data-thread="xss"><span data-i18n="chat.t2">Search box</span><small>XSS</small></button>
+            <button type="button" data-thread="csrf"><span data-i18n="chat.t3">Profile update</span><small>CSRF</small></button>
           </section>
           <section class="panel chat-main">
-            <div class="thread" id="thread">
+            <div class="chat-empty-state" id="chat-empty-state" hidden>
+              <strong data-i18n="chat.emptyTitle">Start a local assistant preview</strong>
+              <p data-i18n="chat.emptySub">Select a finding thread, click a suggested prompt, or send a question below.</p>
+            </div>
+            <div class="thread" id="thread" aria-live="polite">
               <div class="bubble you" data-i18n="chat.you">Why does the login finding matter?</div>
               <div class="bubble ai" data-i18n="chat.ai">The lookup is built from the typed name, so the impact is access to account data. A safer shape keeps that name separate from the query text.</div>
             </div>
+            <div class="chat-error-box" id="chat-error-box" role="alert" hidden></div>
             <form class="composer" id="chat-form">
               <input id="chat-input" type="text" data-i18n-ph="chat.ph" placeholder="Ask about this finding" autocomplete="off">
-              <button class="btn" type="submit" data-i18n="chat.send">Send</button>
+              <button class="btn" type="submit" id="chat-send-btn" data-i18n="chat.send">Send</button>
             </form>
             <div class="chips">
               <button class="chip" type="button" data-i18n="chat.impact" data-i18n-prompt="chat.p1">Impact</button>
@@ -1148,15 +1237,23 @@ cursor.execute(query, (username,))</pre>
           </section>
           <section class="panel findings">
             <h2 data-i18n="chat.open">Open findings</h2>
-            <button class="finding" type="button" data-go="vulnerability"><span data-i18n="find.sqli">SQL injection on login</span><small data-i18n="sev.critical">Critical</small></button>
-            <button class="finding" type="button" data-go="vulnerability"><span data-i18n="find.xss">Script reflected in search</span><small data-i18n="sev.high">High</small></button>
+            <button class="finding" type="button" data-go="vulnerability" data-finding="sqli"><span data-i18n="find.sqli">SQL injection on login</span><small data-i18n="sev.critical">Critical</small></button>
+            <button class="finding" type="button" data-go="vulnerability" data-finding="xss"><span data-i18n="find.xss">Script reflected in search</span><small data-i18n="sev.high">High</small></button>
             <button class="finding" type="button" data-go="report"><span data-i18n="chat.full">Full report</span><small data-i18n="chat.count">24 findings</small></button>
           </section>
         </div>
       </section>
 
       <section class="page" data-screen="history" hidden>
-        <div class="page-head"><div><h1 data-i18n="nav.history">History</h1><p data-i18n="hist.sub">Previous audits for this account.</p></div></div>
+        <div class="page-head">
+          <div>
+            <div class="head-badge-row">
+              <h1 data-i18n="nav.history">History</h1>
+              <span class="demo-pill" data-i18n="demo.badge">Local Demo Data</span>
+            </div>
+            <p data-i18n="hist.sub">Previous audits for this account.</p>
+          </div>
+        </div>
         <div class="statline">
           <div><span data-i18n="hist.total">Total scans</span><strong>1,248</strong></div>
           <div><span data-i18n="hist.month">This month</span><strong>36</strong></div>
@@ -1169,13 +1266,14 @@ cursor.execute(query, (username,))</pre>
               <th data-i18n="col.target">Target</th><th data-i18n="col.when">When</th><th data-i18n="col.type">Type</th>
               <th data-i18n="col.status">Status</th><th data-i18n="report.findings">Findings</th><th data-i18n="sev.critical">Critical</th><th></th>
             </tr></thead>
-            <tbody>
+            <tbody id="history-table-body">
               <tr><td>api.example.com</td><td>01/11/2026</td><td data-i18n="type.address">Address</td><td><span class="badge" data-i18n="st.running">Running</span></td><td>12</td><td>1</td><td><button class="tiny" data-go="progress" data-i18n="hist.progress">Progress</button></td></tr>
               <tr><td>billing.py</td><td>28/10/2026</td><td data-i18n="type.file">File</td><td><span class="badge ok" data-i18n="st.completed">Completed</span></td><td>8</td><td>2</td><td><button class="tiny" data-go="report" data-i18n="col.report">Report</button></td></tr>
               <tr><td>checkout.js</td><td>21/10/2026</td><td data-i18n="type.file">File</td><td><span class="badge ok" data-i18n="st.completed">Completed</span></td><td>4</td><td>0</td><td><button class="tiny" data-go="report" data-i18n="col.report">Report</button></td></tr>
               <tr><td>legacy.example.com</td><td>12/10/2026</td><td data-i18n="type.address">Address</td><td><span class="badge fail" data-i18n="st.failed">Failed</span></td><td>—</td><td>—</td><td></td></tr>
             </tbody>
           </table>
+          <p class="inline-empty" id="history-empty" data-i18n="ui.emptyTitle" hidden>No matching records</p>
         </section>
       </section>
 
@@ -1184,7 +1282,8 @@ cursor.execute(query, (username,))</pre>
           <div>
             <div class="note-headline-row">
               <h1 data-i18n="nav.notifications">Notifications</h1>
-              <span class="note-active-pill" id="note-active-counter" data-i18n="note.activeCount">3 Active</span>
+              <span class="note-active-pill" id="note-active-counter" aria-live="polite" data-i18n="note.activeCount">3 Active</span>
+              <span class="demo-pill" data-i18n="demo.badge">Local Demo Data</span>
             </div>
             <p data-i18n="note.sub">Live feed of security findings, scan outcomes, and intelligent vulnerability alerts.</p>
           </div>
@@ -1196,29 +1295,51 @@ cursor.execute(query, (username,))</pre>
           </div>
         </div>
 
-        <div class="chips note-filters">
-          <button class="chip is-on" type="button" data-filter="all">
-            <span data-i18n="filter.all">All</span>
-          </button>
-          <button class="chip" type="button" data-filter="critical">
-            <span class="chip-dot dot-red" aria-hidden="true"></span>
-            <span data-i18n="filter.critical">Critical (Red)</span>
-          </button>
-          <button class="chip" type="button" data-filter="scan">
-            <span class="chip-dot dot-blue" aria-hidden="true"></span>
-            <span data-i18n="filter.scans">Scans (Blue)</span>
-          </button>
-          <button class="chip" type="button" data-filter="resolved">
-            <span class="chip-dot dot-green" aria-hidden="true"></span>
-            <span data-i18n="filter.resolved">Resolved (Green)</span>
-          </button>
-          <button class="chip" type="button" data-filter="system">
-            <span class="chip-dot dot-blue" aria-hidden="true"></span>
-            <span data-i18n="filter.system">System</span>
-          </button>
+        <div class="note-toolbar">
+          <div class="chips note-filters">
+            <button class="chip is-on" type="button" data-filter="all">
+              <span data-i18n="filter.all">All</span>
+            </button>
+            <button class="chip" type="button" data-filter="critical">
+              <span class="chip-dot dot-red" aria-hidden="true"></span>
+              <span data-i18n="filter.critical">Critical (Red)</span>
+            </button>
+            <button class="chip" type="button" data-filter="scan">
+              <span class="chip-dot dot-blue" aria-hidden="true"></span>
+              <span data-i18n="filter.scans">Scans (Blue)</span>
+            </button>
+            <button class="chip" type="button" data-filter="resolved">
+              <span class="chip-dot dot-green" aria-hidden="true"></span>
+              <span data-i18n="filter.resolved">Resolved (Green)</span>
+            </button>
+            <button class="chip" type="button" data-filter="system">
+              <span class="chip-dot dot-blue" aria-hidden="true"></span>
+              <span data-i18n="filter.system">System</span>
+            </button>
+          </div>
+          <div class="note-search-row">
+            <input type="search" id="note-search" class="note-search-input" data-i18n-ph="note.searchPh" placeholder="Search notifications by title, endpoint, or tag...">
+            <button class="chip" type="button" id="note-unread-only" aria-pressed="false" data-i18n="note.unreadOnly">Unread only</button>
+          </div>
         </div>
 
-        <div class="note-boxes-stack">
+        <section class="panel ui-state-box is-loading" id="note-loading-state" hidden aria-live="polite">
+          <div class="ui-state-spinner"></div>
+          <p data-i18n="ui.loading">Loading local preview...</p>
+        </section>
+
+        <section class="panel ui-state-box is-error" id="note-error-state" hidden role="alert">
+          <h2 data-i18n="ui.errorTitle">Unable to load local view</h2>
+          <button class="btn ghost small" type="button" id="note-error-retry" data-i18n="ui.retry">Retry</button>
+        </section>
+
+        <section class="panel ui-state-box is-empty" id="note-empty-state" hidden>
+          <h2 data-i18n="note.emptyTitle">No notifications found</h2>
+          <p data-i18n="note.emptySub">Adjust your search text or switch back to All notifications.</p>
+          <button class="btn ghost small" type="button" id="note-reset-filters" data-i18n="ui.resetFilters">Reset filters</button>
+        </section>
+
+        <div class="note-boxes-stack" id="note-boxes-stack">
           <!-- Box 1: Red Dot (Critical Severity / قوة عالية) -->
           <article class="panel note note-box" data-kind="critical">
             <div class="note-box-header">
@@ -1302,7 +1423,7 @@ cursor.execute(query, (username,))</pre>
           </article>
 
           <!-- Box 3: Green Dot (Resolved & Patched / آمن ومحلول) -->
-          <article class="panel note note-box" data-kind="resolved">
+          <article class="panel note note-box read" data-kind="resolved">
             <div class="note-box-header">
               <div class="note-title-cluster">
                 <span class="note-dot dot-green" title="تصنيف آمن ومحلول / أخضر" aria-hidden="true"></span>
@@ -1384,7 +1505,7 @@ cursor.execute(query, (username,))</pre>
           </article>
 
           <!-- Box 5: Blue Dot (System Maintenance / معلوماتي) -->
-          <article class="panel note note-box" data-kind="system">
+          <article class="panel note note-box read" data-kind="system">
             <div class="note-box-header">
               <div class="note-title-cluster">
                 <span class="note-dot dot-blue" title="تصنيف نظام / أزرق" aria-hidden="true"></span>
@@ -1456,6 +1577,6 @@ cursor.execute(query, (username,))</pre>
       </section>
     </div>
   </div>
-  <script src="/app.js"></script>
+  <script type="module" src="/src/main.ts"></script>
 </body>
 </html>
