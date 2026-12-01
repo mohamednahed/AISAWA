@@ -1,6 +1,7 @@
 import { APP_SCREENS, NAV_PARENT_MAP, PUBLIC_SCREENS, SCREEN_TITLES, type ScreenId } from "./config.ts";
 import { byId, qs, qsa } from "./dom-helpers.ts";
 import { t } from "./i18n.ts";
+import { apiClient } from "../services/api-client.ts";
 
 let routerInitialized = false;
 
@@ -24,6 +25,7 @@ export function toggleSidebar(): void {
 }
 
 export function show(view: string): void {
+  apiClient.cancelAll();
   const target: ScreenId = isValidScreen(view) ? view : "landing";
 
   qsa<HTMLElement>("[data-screen]").forEach((el) => {

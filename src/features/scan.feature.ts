@@ -1,14 +1,50 @@
+import { APP_CONFIG } from "../core/config.ts";
 import { byId, clearChildren, createEl, formatFileSize, showToast } from "../core/dom-helpers.ts";
 import { getLang, t } from "../core/i18n.ts";
 import { show } from "../core/router.ts";
+import { mapApiErrorToI18nKey, type ApiClientError } from "../services/api-client.ts";
+import type { AttachmentOwnerScope, AttachmentRecord, AttachmentsAdapter } from "../services/contracts.ts";
+import { integrationService } from "../services/integration.service.ts";
 
-const ALLOWED_EXTENSIONS = new Set([".py", ".js", ".jsx", ".ts"]);
-const MAX_FILE_BYTES = 2 * 1024 * 1024; // 2 MB local validation limit
-const MAX_FILES_COUNT = 10;
+const ALLOWED_EXTENSIONS = new Set(APP_CONFIG.uploadLimits.allowedExtensions);
+const MAX_FILE_BYTES = APP_CONFIG.uploadLimits.maxFileBytes;
+const MAX_FILES_COUNT = APP_CONFIG.uploadLimits.maxFilesPerScan;
+
+export type UploadStatus = "idle" | "uploading" | "uploaded" | "failed";
 
 let selectedFiles: File[] = [];
+let confirmedAttachments: AttachmentRecord[] = [];
+let attachmentsAdapter: AttachmentsAdapter | null = null;
+let uploadStatus: UploadStatus = "idle";
+let uploadProgressPct = 0;
+let activeUploadController: AbortController | null = null;
+let pendingRemoval: { type: "single"; index: number } | { type: "all" } | null = null;
+let lastSubmitInput: { targetUrl?: string; snippet?: string; ownershipConfirmed: boolean; ownerType: AttachmentOwnerScope } | null = null;
 
-function getFileExtension(filename: string): string {
+export function setAttachmentsAdapter(adapter: AttachmentsAdapter | null): void {
+  attachmentsAdapter = adapter;
+}
+
+export function resetScanState(): void {
+  activeUploadController?.abort();
+  activeUploadController = null;
+  selectedFiles = [];
+  confirmedAttachments = [];
+  uploadStatus = "idle";
+  uploadProgressPct = 0;
+  pendingRemoval = null;
+  lastSubmitInput = null;
+}
+
+export function getSelectedFilesSnapshot(): readonly File[] {
+  return [...selectedFiles];
+}
+
+export function getUploadStatusSnapshot(): { status: UploadStatus; progressPct: number } {
+  return { status: uploadStatus, progressPct: uploadProgressPct };
+}
+
+export function getFileExtension(filename: string): string {
   const idx = filename.lastIndexOf(".");
   return idx >= 0 ? filename.slice(idx).toLowerCase() : "";
 }
@@ -26,6 +62,55 @@ function getFileTypeLabel(ext: string): string {
     default:
       return "Code";
   }
+}
+
+export function isValidHttpUrl(raw: string): boolean {
+  try {
+    const parsed = new URL(raw);
+    return parsed.protocol === "http:" || parsed.protocol === "https:";
+  } catch {
+    return false;
+  }
+}
+
+export function validateIncomingFiles(
+  incoming: File[],
+  existing: readonly File[]
+): { accepted: File[]; errors: string[] } {
+  const accepted: File[] = [];
+  const errors: string[] = [];
+
+  for (const item of incoming) {
+    const ext = getFileExtension(item.name);
+    if (!ALLOWED_EXTENSIONS.has(ext)) {
+      errors.push(`${item.name}: ${t("scan.errType")}`);
+      continue;
+    }
+    if (item.size === 0) {
+      errors.push(`${item.name}: ${t("scan.errEmptyFile")}`);
+      continue;
+    }
+    if (item.size > MAX_FILE_BYTES) {
+      errors.push(`${item.name}: ${t("scan.errSize")} (${formatFileSize(item.size)})`);
+      continue;
+    }
+    if (existing.length + accepted.length >= MAX_FILES_COUNT) {
+      errors.push(t("scan.errMaxFiles"));
+      break;
+    }
+
+    const alreadyPresent = [...existing, ...accepted].some(
+      (prev) =>
+        prev.name === item.name &&
+        prev.size === item.size &&
+        prev.lastModified === item.lastModified
+    );
+    if (!alreadyPresent) {
+      accepted.push(item);
+    }
+  }
+
+  return { accepted, errors };
 }
 
 function setScanError(message = ""): void {
@@ -50,6 +135,44 @@ function setScanStatus(message = ""): void {
   }
   statusBox.textContent = message;
   statusBox.hidden = false;
+}
+
+function renderUploadProgress(): void {
+  const wrap = byId("scan-upload-wrap");
+  const bar = byId<HTMLElement>("scan-upload-bar");
+  const pctEl = byId("scan-upload-pct");
+  const cancelBtn = byId<HTMLButtonElement>("scan-upload-cancel");
+  const retryBtn = byId<HTMLButtonElement>("scan-upload-retry");
+  const startBtn = byId<HTMLButtonElement>("scan-start-btn");
+
+  if (startBtn) startBtn.disabled = uploadStatus === "uploading";
+  if (!wrap) return;
+
+  wrap.hidden = uploadStatus === "idle";
+  if (bar) bar.style.width = `${uploadProgressPct}%`;
+  if (pctEl) pctEl.textContent = `${uploadProgressPct}%`;
+  if (cancelBtn) cancelBtn.hidden = uploadStatus !== "uploading";
+  if (retryBtn) retryBtn.hidden = uploadStatus !== "failed";
+}
+
+function renderDeleteConfirmation(): void {
+  const confirmBox = byId("scan-confirm-box");
+  const confirmMsg = byId("scan-confirm-msg");
+  if (!confirmBox || !confirmMsg) return;
+
+  if (!pendingRemoval) {
+    confirmBox.hidden = true;
+    confirmMsg.textContent = "";
+    return;
+  }
+
+  confirmBox.hidden = false;
+  if (pendingRemoval.type === "all") {
+    confirmMsg.textContent = t("scan.confirmClear");
+  } else {
+    const file = selectedFiles[pendingRemoval.index];
+    confirmMsg.textContent = file ? `${t("scan.confirmRemove")} (${file.name})` : t("scan.confirmRemove");
+  }
 }
 
 function renderSelectedFiles(): void {
@@ -77,6 +200,8 @@ function renderSelectedFiles(): void {
 
   if (!selectedFiles.length) {
     wrap.hidden = true;
+    pendingRemoval = null;
+    renderDeleteConfirmation();
     return;
   }
 
@@ -108,71 +233,160 @@ function renderSelectedFiles(): void {
       },
     });
     removeBtn.addEventListener("click", () => {
-      selectedFiles.splice(index, 1);
-      setScanError("");
-      renderSelectedFiles();
+      pendingRemoval = { type: "single", index };
+      renderDeleteConfirmation();
     });
 
     actions.append(typeBadge, removeBtn);
     li.append(info, actions);
     listEl.appendChild(li);
   });
+
+  renderDeleteConfirmation();
 }
 
-function addFiles(incoming: FileList | null): void {
-  if (!incoming || !incoming.length) return;
+export function addAttachmentFiles(incoming: FileList | File[] | null): { acceptedCount: number; error: string } {
+  if (!incoming || !incoming.length) return { acceptedCount: 0, error: "" };
   setScanError("");
   setScanStatus("");
 
-  const errors: string[] = [];
+  const { accepted, errors } = validateIncomingFiles(Array.from(incoming), selectedFiles);
+  selectedFiles.push(...accepted);
 
-  for (const item of Array.from(incoming)) {
-    const ext = getFileExtension(item.name);
-    if (!ALLOWED_EXTENSIONS.has(ext)) {
-      errors.push(`${item.name}: ${t("scan.errType")}`);
-      continue;
-    }
-    if (item.size === 0) {
-      errors.push(`${item.name}: ${t("scan.errEmptyFile")}`);
-      continue;
-    }
-    if (item.size > MAX_FILE_BYTES) {
-      errors.push(`${item.name}: ${t("scan.errSize")} (${formatFileSize(item.size)})`);
-      continue;
-    }
-    if (selectedFiles.length >= MAX_FILES_COUNT) {
-      errors.push(t("scan.errMaxFiles"));
-      break;
-    }
+  const firstError = errors[0] ?? "";
+  if (firstError) setScanError(firstError);
+  renderSelectedFiles();
+  return { acceptedCount: accepted.length, error: firstError };
+}
 
-    const alreadyAdded = selectedFiles.some(
-      (existing) =>
-        existing.name === item.name &&
-        existing.size === item.size &&
-        existing.lastModified === item.lastModified
-    );
-    if (!alreadyAdded) {
-      selectedFiles.push(item);
+async function performDeletionConfirmed(): Promise<void> {
+  if (!pendingRemoval) return;
+  const action = pendingRemoval;
+  pendingRemoval = null;
+
+  if (action.type === "all") {
+    if (attachmentsAdapter && integrationService.isFeatureApiReady("uploads") && confirmedAttachments.length) {
+      try {
+        for (const record of confirmedAttachments) {
+          await attachmentsAdapter.deleteAttachment?.(record.id);
+        }
+        confirmedAttachments = [];
+      } catch (error) {
+        setScanError(t(mapApiErrorToI18nKey(error)));
+        renderDeleteConfirmation();
+        return;
+      }
     }
+    selectedFiles = [];
+    const file = byId<HTMLInputElement>("file");
+    if (file) file.value = "";
+  } else {
+    const removed = selectedFiles[action.index];
+    if (removed && attachmentsAdapter && integrationService.isFeatureApiReady("uploads")) {
+      const match = confirmedAttachments.find((rec) => rec.name === removed.name && rec.size === removed.size);
+      if (match && attachmentsAdapter.deleteAttachment) {
+        try {
+          await attachmentsAdapter.deleteAttachment(match.id);
+          confirmedAttachments = confirmedAttachments.filter((rec) => rec.id !== match.id);
+        } catch (error) {
+          setScanError(t(mapApiErrorToI18nKey(error)));
+          renderDeleteConfirmation();
+          return;
+        }
+      }
+    }
+    selectedFiles.splice(action.index, 1);
   }
 
-  if (errors.length) {
-    setScanError(errors[0]);
-  }
+  setScanError("");
   renderSelectedFiles();
 }
 
-function isValidHttpUrl(raw: string): boolean {
-  try {
-    const parsed = new URL(raw);
-    return parsed.protocol === "http:" || parsed.protocol === "https:";
-  } catch {
+export async function submitScanOrUpload(payload: {
+  targetUrl?: string;
+  snippet?: string;
+  ownershipConfirmed: boolean;
+  ownerType?: AttachmentOwnerScope;
+}): Promise<boolean> {
+  setScanError("");
+  setScanStatus("");
+
+  if (!payload.ownershipConfirmed) {
+    setScanError(t("scan.errOwn"));
     return false;
   }
+
+  const urlVal = (payload.targetUrl ?? "").trim();
+  const snippetVal = (payload.snippet ?? "").trim();
+
+  if (urlVal && !isValidHttpUrl(urlVal)) {
+    setScanError(t("scan.errBadUrl"));
+    return false;
+  }
+
+  if (!urlVal && !selectedFiles.length && !snippetVal) {
+    setScanError(t("scan.errNoInput"));
+    return false;
+  }
+
+  lastSubmitInput = {
+    targetUrl: urlVal || undefined,
+    snippet: snippetVal || undefined,
+    ownershipConfirmed: payload.ownershipConfirmed,
+    ownerType: payload.ownerType ?? "audit",
+  };
+
+  if (attachmentsAdapter && integrationService.isFeatureApiReady("uploads")) {
+    activeUploadController?.abort();
+    const controller = new AbortController();
+    activeUploadController = controller;
+    uploadStatus = "uploading";
+    uploadProgressPct = 0;
+    renderUploadProgress();
+
+    try {
+      const result = await attachmentsAdapter.uploadFiles({
+        files: [...selectedFiles],
+        targetUrl: lastSubmitInput.targetUrl,
+        snippet: lastSubmitInput.snippet,
+        ownershipConfirmed: lastSubmitInput.ownershipConfirmed,
+        ownerType: lastSubmitInput.ownerType,
+        signal: controller.signal,
+        onUploadProgress: (loaded, total) => {
+          uploadProgressPct = total > 0 ? Math.min(100, Math.round((loaded / total) * 100)) : 0;
+          renderUploadProgress();
+        },
+      });
+      if (controller.signal.aborted) return false;
+      confirmedAttachments = result.attachments;
+      uploadStatus = "uploaded";
+      uploadProgressPct = 100;
+      renderUploadProgress();
+      setScanStatus(t("scan.uploadSuccess"));
+      showToast(t("scan.uploadSuccess"), 3200);
+      show("progress");
+      return true;
+    } catch (error) {
+      uploadStatus = "failed";
+      renderUploadProgress();
+      const errMsg = (error as ApiClientError)?.isAborted
+        ? t("err.aborted")
+        : t("scan.uploadFailed");
+      setScanError(errMsg);
+      return false;
+    }
+  }
+
+  // Local demonstration preview — never uploads files or runs network probes.
+  setScanStatus(t("scan.validReady"));
+  showToast(t("scan.validReady"), 3200);
+  show("progress");
+  return true;
 }
 
 export function syncScanLocale(): void {
   renderSelectedFiles();
+  renderUploadProgress();
 }
 
 export function initScanFeature(): void {
@@ -196,7 +410,7 @@ export function initScanFeature(): void {
   drop?.addEventListener("drop", (event) => {
     event.preventDefault();
     drop.classList.remove("is-hot");
-    addFiles(event.dataTransfer?.files ?? null);
+    addAttachmentFiles(event.dataTransfer?.files ?? null);
   });
 
   drop?.addEventListener("keydown", (event) => {
@@ -207,46 +421,48 @@ export function initScanFeature(): void {
   });
 
   file?.addEventListener("change", () => {
-    addFiles(file.files);
+    addAttachmentFiles(file.files);
     file.value = "";
   });
 
   clearBtn?.addEventListener("click", () => {
-    selectedFiles = [];
-    if (file) file.value = "";
-    setScanError("");
-    setScanStatus("");
-    renderSelectedFiles();
+    if (!selectedFiles.length) return;
+    pendingRemoval = { type: "all" };
+    renderDeleteConfirmation();
+  });
+
+  byId("scan-confirm-yes")?.addEventListener("click", () => {
+    void performDeletionConfirmed();
+  });
+
+  byId("scan-confirm-no")?.addEventListener("click", () => {
+    pendingRemoval = null;
+    renderDeleteConfirmation();
+  });
+
+  byId("scan-upload-cancel")?.addEventListener("click", () => {
+    activeUploadController?.abort();
+  });
+
+  byId("scan-upload-retry")?.addEventListener("click", () => {
+    if (lastSubmitInput) {
+      void submitScanOrUpload(lastSubmitInput);
+    }
   });
 
   startBtn?.addEventListener("click", () => {
-    setScanError("");
-    setScanStatus("");
-
-    if (ownCheck && !ownCheck.checked) {
-      setScanError(t("scan.errOwn"));
-      ownCheck.focus();
-      return;
-    }
-
-    const urlVal = urlInput?.value.trim() ?? "";
-    const snippetVal = snippetInput?.value.trim() ?? "";
-
-    if (urlVal && !isValidHttpUrl(urlVal)) {
-      setScanError(t("scan.errBadUrl"));
-      urlInput?.focus();
-      return;
-    }
-
-    if (!urlVal && !selectedFiles.length && !snippetVal) {
-      setScanError(t("scan.errNoInput"));
-      return;
-    }
-
-    setScanStatus(t("scan.validReady"));
-    showToast(t("scan.validReady"), 3200);
-    show("progress");
+    void submitScanOrUpload({
+      targetUrl: urlInput?.value ?? "",
+      snippet: snippetInput?.value ?? "",
+      ownershipConfirmed: ownCheck ? ownCheck.checked : true,
+      ownerType: "audit",
+    }).then((ok) => {
+      if (!ok && ownCheck && !ownCheck.checked) {
+        ownCheck.focus();
+      }
+    });
   });
 
   renderSelectedFiles();
+  renderUploadProgress();
 }

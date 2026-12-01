@@ -4,6 +4,7 @@ import {
   initFeatures,
   syncChatLocale,
   syncDashboardLocale,
+  syncHistoryLocale,
   syncReportLocale,
   syncScanLocale,
   syncThemeControls,
@@ -14,6 +15,7 @@ function bootstrap(): void {
   onLanguageChange(() => {
     syncThemeControls();
     syncDashboardLocale();
+    syncHistoryLocale();
     syncReportLocale();
     syncScanLocale();
     syncChatLocale();

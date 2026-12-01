@@ -502,6 +502,7 @@ cursor.execute(query, (username,))</code>
               </div>
               <h2 class="auth-title-text" data-i18n="auth.loginTitle">Welcome Back</h2>
               <p class="auth-subtitle-text" data-i18n="auth.loginHint">Sign in to access your security dashboard.</p>
+              <span class="demo-pill" data-i18n="demo.authBadge">Local Demo Mode · Backend Auth Pending</span>
             </div>
 
             <form class="auth-form-body" id="login-form" novalidate>
@@ -656,6 +657,7 @@ cursor.execute(query, (username,))</code>
               </div>
               <h2 class="auth-title-text" data-i18n="auth.signupTitle">Create Your Account</h2>
               <p class="auth-subtitle-text" data-i18n="auth.signupHint">Join Auditor AISAWA and start securing your digital assets.</p>
+              <span class="demo-pill" data-i18n="demo.authBadge">Local Demo Mode · Backend Auth Pending</span>
             </div>
 
             <form class="auth-form-body" id="signup-form" novalidate>
@@ -782,7 +784,7 @@ cursor.execute(query, (username,))</code>
 
         <div class="auth-alert-success" id="forgot-success" hidden>
           <svg class="ico"><use href="#i-shield-check"/></svg>
-          <span data-i18n="auth.resetSuccess">Password recovery link has been sent to your email.</span>
+          <span data-i18n="auth.resetSuccess">Password recovery requires backend email integration (local demo only — no email was sent).</span>
         </div>
 
         <div class="modal-actions-row">
@@ -822,6 +824,7 @@ cursor.execute(query, (username,))</code>
       <div class="lang" role="group"><button type="button" data-lang="en">EN</button><button type="button" data-lang="ar">ع</button></div>
       <button class="icon-btn theme-toggle" type="button" data-theme-toggle aria-label="Switch to dark mode" title="Switch to dark mode"><svg class="ico"><use href="#i-moon"/></svg></button>
       <button class="nav-link" data-go="landing"><span data-i18n="nav.welcome">Back to welcome</span></button>
+      <button class="nav-link" id="logout-btn" type="button"><span data-i18n="auth.logout">Sign out</span></button>
     </aside>
     <div class="workspace">
       <header class="topbar">
@@ -832,7 +835,25 @@ cursor.execute(query, (username,))</code>
         <strong id="crumb">Dashboard</strong>
         <input class="search" id="topbar-search" type="search" data-i18n-ph="search.ph" data-i18n-aria="search.aria" placeholder="Search reports" aria-label="Search reports">
         <button class="icon-btn theme-toggle" type="button" data-theme-toggle aria-label="Switch to dark mode" title="Switch to dark mode"><svg class="ico"><use href="#i-moon"/></svg></button>
-        <button class="icon-btn" data-go="notifications" data-i18n-aria="bell.aria" aria-label="Notifications"><svg class="ico"><use href="#i-bell"/></svg><span class="dot"></span><span class="bell-count" id="bell-count-badge" hidden>3</span></button>
+        <div class="bell-wrap" id="bell-wrap">
+          <button class="icon-btn" id="bell-btn" type="button" aria-expanded="false" aria-controls="bell-dropdown" data-i18n-aria="bell.aria" aria-label="Notifications"><svg class="ico"><use href="#i-bell"/></svg><span class="dot"></span><span class="bell-count" id="bell-count-badge" hidden>3</span></button>
+          <div class="bell-dropdown panel" id="bell-dropdown" hidden role="region" aria-label="Notifications dropdown">
+            <div class="bell-dropdown-head">
+              <strong data-i18n="bell.latestTitle">Latest notifications</strong>
+              <div class="bell-head-actions">
+                <button class="tiny" id="bell-refresh-btn" type="button" data-i18n="bell.refresh">Refresh</button>
+                <button class="tiny" id="bell-mark-all-btn" type="button" data-i18n="note.read">Mark all as read</button>
+              </div>
+            </div>
+            <p class="bell-demo-banner" data-i18n="bell.demoBanner">Local preview · Live alerts await backend</p>
+            <div class="bell-dropdown-error" id="bell-dropdown-error" hidden></div>
+            <ul class="bell-dropdown-list" id="bell-dropdown-list"></ul>
+            <p class="bell-dropdown-empty" id="bell-dropdown-empty" data-i18n="bell.empty" hidden>No notifications yet.</p>
+            <div class="bell-dropdown-foot">
+              <button class="btn ghost small" id="bell-view-all-btn" type="button" data-i18n="bell.viewAll">View all</button>
+            </div>
+          </div>
+        </div>
         <button class="avatar" data-go="settings" data-i18n-aria="profile.aria" aria-label="Eng.Hatem Husam"><svg aria-hidden="true"><use href="#i-avatar"/></svg></button>
         <button class="btn small" data-go="new-scan" data-i18n="nav.newScan">New scan</button>
         <div class="topbar-actions">
@@ -868,10 +889,10 @@ cursor.execute(query, (username,))</code>
 
         <div id="dash-content">
           <div class="statline">
-            <div><span data-i18n="stat.scans">Security scans</span><strong>124</strong></div>
-            <div><span data-i18n="stat.completed">Completed</span><strong>118</strong></div>
-            <div><span data-i18n="stat.open">Open findings</span><strong>42</strong></div>
-            <div class="alert"><span data-i18n="stat.critical">Critical</span><strong>3</strong></div>
+            <div><span data-i18n="stat.scans">Security scans</span><strong id="dash-stat-scans">124</strong></div>
+            <div><span data-i18n="stat.completed">Completed</span><strong id="dash-stat-completed">118</strong></div>
+            <div><span data-i18n="stat.open">Open findings</span><strong id="dash-stat-open">42</strong></div>
+            <div class="alert"><span data-i18n="stat.critical">Critical</span><strong id="dash-stat-critical">3</strong></div>
           </div>
           <div class="split">
             <section class="panel chart-panel">
@@ -919,14 +940,14 @@ cursor.execute(query, (username,))</code>
               <h2 data-i18n="sev.title">Severity</h2>
               <div class="severity">
                 <div class="donut-wrap">
-                  <div class="donut" aria-hidden="true">
+                  <div class="donut" id="dash-donut" aria-hidden="true">
                     <div class="donut-core">
-                      <span class="donut-count">42</span>
+                      <span class="donut-count" id="dash-donut-count">42</span>
                       <span class="donut-sub" data-i18n="sev.total">Total</span>
                     </div>
                   </div>
                 </div>
-                <ul class="legend">
+                <ul class="legend" id="dash-sev-legend">
                   <li class="sev-row critical">
                     <div class="sev-meta">
                       <i class="sw critical"></i>
@@ -1032,7 +1053,25 @@ cursor.execute(query, (username,))</code>
                 <strong data-i18n="scan.selectedTitle">Selected project files</strong>
                 <button class="tiny" type="button" id="scan-files-clear" data-i18n="scan.clearFiles">Clear all</button>
               </div>
+              <div class="scan-confirm-box" id="scan-confirm-box" role="alertdialog" hidden>
+                <span id="scan-confirm-msg"></span>
+                <div class="scan-confirm-actions">
+                  <button class="tiny scan-file-remove" type="button" id="scan-confirm-yes" data-i18n="scan.confirmYes">Confirm</button>
+                  <button class="tiny" type="button" id="scan-confirm-no" data-i18n="scan.confirmNo">Cancel</button>
+                </div>
+              </div>
               <ul class="scan-file-list" id="scan-file-list"></ul>
+            </div>
+            <div class="scan-upload-wrap" id="scan-upload-wrap" hidden>
+              <div class="scan-upload-head">
+                <span data-i18n="scan.uploadProgress">Uploading files</span>
+                <strong id="scan-upload-pct">0%</strong>
+              </div>
+              <div class="bar"><span id="scan-upload-bar" style="width:0%"></span></div>
+              <div class="scan-upload-actions">
+                <button class="tiny" type="button" id="scan-upload-cancel" data-i18n="scan.uploadCancel" hidden>Cancel upload</button>
+                <button class="tiny" type="button" id="scan-upload-retry" data-i18n="scan.uploadRetry" hidden>Retry upload</button>
+              </div>
             </div>
           </section>
         </div>
@@ -1047,7 +1086,13 @@ cursor.execute(query, (username,))</code>
 
       <section class="page" data-screen="progress" hidden>
         <div class="page-head">
-          <div><h1 data-i18n="prog.title">Scan progress</h1><p>api.example.com</p></div>
+          <div>
+            <div class="head-badge-row">
+              <h1 data-i18n="prog.title">Scan progress</h1>
+              <span class="demo-pill" data-i18n="demo.progressHint">Sample progress preview · Real-time scanning backend not connected</span>
+            </div>
+            <p>api.example.com</p>
+          </div>
           <span class="badge" data-i18n="st.progress">In progress</span>
         </div>
         <div class="split">
@@ -1091,7 +1136,7 @@ cursor.execute(query, (username,))</code>
         <div class="print-only-header" id="report-print-header">
           <div>
             <strong data-i18n="report.printMeta">AISAWA Security Audit Report · Local Demonstration</strong>
-            <div>api.example.com · 28/10/2026</div>
+            <div id="report-print-target">api.example.com · 28/10/2026</div>
           </div>
           <img src="/logo.svg" alt="AISAWA" class="print-logo">
         </div>
@@ -1101,32 +1146,36 @@ cursor.execute(query, (username,))</code>
               <h1 data-i18n="report.title">Security report</h1>
               <span class="demo-pill" data-i18n="demo.reportHint">Local Demo Report · Print preview uses local sample findings</span>
             </div>
-            <p>api.example.com · 28/10/2026</p>
+            <p id="report-meta-subtitle">api.example.com · 28/10/2026</p>
           </div>
-          <button class="btn ghost small" type="button" id="report-print-btn" data-i18n="report.printBtn">Print / Save PDF (Demo)</button>
+          <div class="report-head-actions">
+            <button class="btn ghost small" type="button" id="report-pdf-btn" data-i18n="report.pdfDownloadBtn">Download server PDF (Pending)</button>
+            <button class="btn ghost small" type="button" id="report-print-btn" data-i18n="report.printBtn">Print / Save PDF (Demo)</button>
+          </div>
         </div>
+        <div class="scan-error-box" id="report-error-box" role="alert" hidden></div>
         <div class="statline">
-          <div><span data-i18n="report.findings">Findings</span><strong>24</strong></div>
-          <div class="alert"><span data-i18n="sev.critical">Critical</span><strong>3</strong></div>
-          <div><span data-i18n="report.categories">Categories</span><strong>4</strong></div>
-          <div><span data-i18n="report.score">Score</span><strong>42</strong></div>
+          <div><span data-i18n="report.findings">Findings</span><strong id="report-stat-findings">24</strong></div>
+          <div class="alert"><span data-i18n="sev.critical">Critical</span><strong id="report-stat-critical">3</strong></div>
+          <div><span data-i18n="report.categories">Categories</span><strong id="report-stat-categories">4</strong></div>
+          <div><span data-i18n="report.score">Score</span><strong id="report-stat-score">42</strong></div>
         </div>
         <div class="thirds">
           <section class="panel">
             <h2 data-i18n="report.sev">Severity</h2>
             <div class="severity">
-              <div class="donut" aria-hidden="true"><span>24</span></div>
+              <div class="donut" id="report-donut" aria-hidden="true"><span id="report-donut-total">24</span></div>
               <ul class="legend">
-                <li><span><i class="sw critical"></i><span data-i18n="sev.critical">Critical</span></span><span>3</span></li>
-                <li><span><i class="sw high"></i><span data-i18n="sev.high">High</span></span><span>6</span></li>
-                <li><span><i class="sw medium"></i><span data-i18n="sev.medium">Medium</span></span><span>9</span></li>
-                <li><span><i class="sw low"></i><span data-i18n="sev.low">Low</span></span><span>6</span></li>
+                <li><span><i class="sw critical"></i><span data-i18n="sev.critical">Critical</span></span><span id="report-sev-critical">3</span></li>
+                <li><span><i class="sw high"></i><span data-i18n="sev.high">High</span></span><span id="report-sev-high">6</span></li>
+                <li><span><i class="sw medium"></i><span data-i18n="sev.medium">Medium</span></span><span id="report-sev-medium">9</span></li>
+                <li><span><i class="sw low"></i><span data-i18n="sev.low">Low</span></span><span id="report-sev-low">6</span></li>
               </ul>
             </div>
           </section>
           <section class="panel">
             <h2 data-i18n="report.cats">Categories</h2>
-            <div class="mini-bars">
+            <div class="mini-bars" id="report-mini-bars">
               <div><span>SQLi</span><div class="track"><span style="width:80%"></span></div><span>8</span></div>
               <div><span>XSS</span><div class="track"><span style="width:55%"></span></div><span>6</span></div>
               <div><span>CSRF</span><div class="track"><span style="width:30%"></span></div><span>3</span></div>
@@ -1196,6 +1245,13 @@ cursor.execute(query, (username,))</pre>
             <button class="btn ghost small" type="button" id="vuln-copy-fix" data-i18n="vuln.copyFix">Copy safe snippet</button>
           </div>
         </section>
+        <section class="panel vuln-ai-box" id="vuln-ai-interpretation" hidden>
+          <div class="head-badge-row">
+            <h2 data-i18n="vuln.aiNoteTitle">AI Interpretation</h2>
+            <span class="demo-pill" data-i18n="vuln.aiNoteBadge">Separated from Scanner Finding</span>
+          </div>
+          <p id="vuln-ai-body"></p>
+        </section>
       </section>
 
       <section class="page" data-screen="chat" hidden>
@@ -1207,16 +1263,24 @@ cursor.execute(query, (username,))</pre>
             </div>
             <p data-i18n="chat.sub">Ask about a finding from this audit.</p>
           </div>
-          <button class="btn ghost small" type="button" id="chat-clear-btn" data-i18n="chat.clear">Clear thread</button>
+          <div class="chat-head-actions">
+            <button class="btn small" type="button" id="chat-new-btn" data-i18n="chat.newThread">New thread</button>
+            <button class="btn ghost small" type="button" id="chat-clear-btn" data-i18n="chat.clear">Clear thread</button>
+          </div>
         </div>
         <div class="chat">
           <section class="panel threads">
             <h2 data-i18n="chat.threads">Threads</h2>
-            <button class="is-on" type="button" data-thread="sqli"><span data-i18n="chat.t1">Login finding</span><small>SQLi</small></button>
-            <button type="button" data-thread="xss"><span data-i18n="chat.t2">Search box</span><small>XSS</small></button>
-            <button type="button" data-thread="csrf"><span data-i18n="chat.t3">Profile update</span><small>CSRF</small></button>
+            <div class="chat-threads-list" id="chat-threads-list">
+              <button class="is-on" type="button" data-thread="sqli"><span data-i18n="chat.t1">Login finding</span><small>SQLi</small></button>
+              <button type="button" data-thread="xss"><span data-i18n="chat.t2">Search box</span><small>XSS</small></button>
+              <button type="button" data-thread="csrf"><span data-i18n="chat.t3">Profile update</span><small>CSRF</small></button>
+            </div>
           </section>
           <section class="panel chat-main">
+            <div class="chat-context-row">
+              <span class="demo-pill" id="chat-context-pill" hidden></span>
+            </div>
             <div class="chat-empty-state" id="chat-empty-state" hidden>
               <strong data-i18n="chat.emptyTitle">Start a local assistant preview</strong>
               <p data-i18n="chat.emptySub">Select a finding thread, click a suggested prompt, or send a question below.</p>
@@ -1255,25 +1319,38 @@ cursor.execute(query, (username,))</pre>
           </div>
         </div>
         <div class="statline">
-          <div><span data-i18n="hist.total">Total scans</span><strong>1,248</strong></div>
-          <div><span data-i18n="hist.month">This month</span><strong>36</strong></div>
-          <div><span data-i18n="stat.completed">Completed</span><strong>31</strong></div>
-          <div class="alert"><span data-i18n="st.failed">Failed</span><strong>2</strong></div>
+          <div><span data-i18n="hist.total">Total scans</span><strong id="hist-stat-total">1,248</strong></div>
+          <div><span data-i18n="hist.month">This month</span><strong id="hist-stat-month">36</strong></div>
+          <div><span data-i18n="stat.completed">Completed</span><strong id="hist-stat-completed">31</strong></div>
+          <div class="alert"><span data-i18n="st.failed">Failed</span><strong id="hist-stat-failed">2</strong></div>
         </div>
-        <section class="panel">
+        <div class="chips" style="margin-bottom:14px" role="group">
+          <button class="chip is-on" type="button" data-hist-status="all" data-i18n="filter.all">All</button>
+          <button class="chip" type="button" data-hist-status="running" data-i18n="st.running">Running</button>
+          <button class="chip" type="button" data-hist-status="completed" data-i18n="st.completed">Completed</button>
+          <button class="chip" type="button" data-hist-status="failed" data-i18n="st.failed">Failed</button>
+        </div>
+        <section class="panel ui-state-box is-loading" id="history-loading-state" hidden aria-live="polite">
+          <div class="ui-state-spinner"></div>
+          <p data-i18n="ui.loading">Loading local preview...</p>
+        </section>
+        <section class="panel ui-state-box is-error" id="history-error-state" hidden role="alert">
+          <h2 data-i18n="ui.errorTitle">Unable to load local view</h2>
+          <p id="history-error-msg"></p>
+          <button class="btn ghost small" type="button" id="history-error-retry" data-i18n="ui.retry">Retry</button>
+        </section>
+        <section class="panel" id="history-table-wrap">
           <table>
             <thead><tr>
               <th data-i18n="col.target">Target</th><th data-i18n="col.when">When</th><th data-i18n="col.type">Type</th>
               <th data-i18n="col.status">Status</th><th data-i18n="report.findings">Findings</th><th data-i18n="sev.critical">Critical</th><th></th>
             </tr></thead>
-            <tbody id="history-table-body">
-              <tr><td>api.example.com</td><td>01/11/2026</td><td data-i18n="type.address">Address</td><td><span class="badge" data-i18n="st.running">Running</span></td><td>12</td><td>1</td><td><button class="tiny" data-go="progress" data-i18n="hist.progress">Progress</button></td></tr>
-              <tr><td>billing.py</td><td>28/10/2026</td><td data-i18n="type.file">File</td><td><span class="badge ok" data-i18n="st.completed">Completed</span></td><td>8</td><td>2</td><td><button class="tiny" data-go="report" data-i18n="col.report">Report</button></td></tr>
-              <tr><td>checkout.js</td><td>21/10/2026</td><td data-i18n="type.file">File</td><td><span class="badge ok" data-i18n="st.completed">Completed</span></td><td>4</td><td>0</td><td><button class="tiny" data-go="report" data-i18n="col.report">Report</button></td></tr>
-              <tr><td>legacy.example.com</td><td>12/10/2026</td><td data-i18n="type.address">Address</td><td><span class="badge fail" data-i18n="st.failed">Failed</span></td><td>—</td><td>—</td><td></td></tr>
-            </tbody>
+            <tbody id="history-table-body"></tbody>
           </table>
           <p class="inline-empty" id="history-empty" data-i18n="ui.emptyTitle" hidden>No matching records</p>
+          <div class="load-more-wrap">
+            <button class="btn ghost small" type="button" id="history-load-more" data-i18n="hist.loadMore" hidden>Load more</button>
+          </div>
         </section>
       </section>
 
@@ -1330,6 +1407,7 @@ cursor.execute(query, (username,))</pre>
 
         <section class="panel ui-state-box is-error" id="note-error-state" hidden role="alert">
           <h2 data-i18n="ui.errorTitle">Unable to load local view</h2>
+          <p id="note-error-msg" data-i18n="note.errorSub">Could not retrieve notifications from the backend service.</p>
           <button class="btn ghost small" type="button" id="note-error-retry" data-i18n="ui.retry">Retry</button>
         </section>
 
@@ -1339,216 +1417,23 @@ cursor.execute(query, (username,))</pre>
           <button class="btn ghost small" type="button" id="note-reset-filters" data-i18n="ui.resetFilters">Reset filters</button>
         </section>
 
-        <div class="note-boxes-stack" id="note-boxes-stack">
-          <!-- Box 1: Red Dot (Critical Severity / قوة عالية) -->
-          <article class="panel note note-box" data-kind="critical">
-            <div class="note-box-header">
-              <div class="note-title-cluster">
-                <span class="note-dot dot-red" title="تصنيف عالي / أحمر" aria-hidden="true"></span>
-                <h3 class="note-title" data-i18n="n1.t">Critical SQL Injection in login endpoint</h3>
-              </div>
-              <div class="note-meta-cluster">
-                <span class="note-pill pill-red" data-i18n="n1.pill">Critical · High Strength</span>
-                <span class="note-time-chip">
-                  <svg class="ico"><use href="#i-clock"/></svg>
-                  <time data-i18n="n1.time">2h ago</time>
-                </span>
-              </div>
-            </div>
-
-            <p class="note-desc" data-i18n="n1.b">Intelligent static analysis identified unvalidated user parameters within the database query at `/api/v1/auth/login`, permitting authentication bypass and unauthorized DB extraction.</p>
-
-            <div class="note-context-bar">
-              <span class="note-context-item">
-                <svg class="ico"><use href="#i-shield"/></svg>
-                <code data-i18n="n1.target">POST /api/v1/auth/login · Python / SQLAlchemy</code>
-              </span>
-              <span class="note-cve-tag" data-i18n="n1.vulnType">SQL Injection · CVSS 9.8</span>
-            </div>
-
-            <div class="note-box-footer">
-              <div class="note-actions">
-                <button class="note-action-btn primary" type="button" data-go="report">
-                  <svg class="ico"><use href="#i-shield-check"/></svg>
-                  <span data-i18n="n1.btn">View Security Report</span>
-                </button>
-                <button class="note-action-btn secondary note-mark-single" type="button">
-                  <svg class="ico"><use href="#i-check"/></svg>
-                  <span data-i18n="note.markSingle">Mark read</span>
-                </button>
-              </div>
-              <span class="note-state-badge unread" data-i18n="note.unread">New</span>
-            </div>
-          </article>
-
-          <!-- Box 2: Blue Dot (Scan Completed / معلوماتي) -->
-          <article class="panel note note-box" data-kind="scan">
-            <div class="note-box-header">
-              <div class="note-title-cluster">
-                <span class="note-dot dot-blue" title="تصنيف فحص / أزرق" aria-hidden="true"></span>
-                <h3 class="note-title" data-i18n="n2.t">Comprehensive security scan completed · api.example.com</h3>
-              </div>
-              <div class="note-meta-cluster">
-                <span class="note-pill pill-blue" data-i18n="n2.pill">Scan Completed · Info</span>
-                <span class="note-time-chip">
-                  <svg class="ico"><use href="#i-clock"/></svg>
-                  <time data-i18n="n2.time">5h ago</time>
-                </span>
-              </div>
-            </div>
-
-            <p class="note-desc" data-i18n="n2.b">Auditor AISAWA finished automated inspection of 142 endpoints and code components in 3m 40s. 3 medium warnings identified with remediation guidance.</p>
-
-            <div class="note-context-bar">
-              <span class="note-context-item">
-                <svg class="ico"><use href="#i-scan"/></svg>
-                <code data-i18n="n2.target">https://api.example.com · 142 Endpoints Inspected</code>
-              </span>
-              <span class="note-cve-tag" data-i18n="n2.vulnType">Automated Audit · All Clear</span>
-            </div>
-
-            <div class="note-box-footer">
-              <div class="note-actions">
-                <button class="note-action-btn primary" type="button" data-go="report">
-                  <svg class="ico"><use href="#i-chart-bar"/></svg>
-                  <span data-i18n="n2.btn">View Scan Report</span>
-                </button>
-                <button class="note-action-btn secondary note-mark-single" type="button">
-                  <svg class="ico"><use href="#i-check"/></svg>
-                  <span data-i18n="note.markSingle">Mark read</span>
-                </button>
-              </div>
-              <span class="note-state-badge unread" data-i18n="note.unread">New</span>
-            </div>
-          </article>
-
-          <!-- Box 3: Green Dot (Resolved & Patched / آمن ومحلول) -->
-          <article class="panel note note-box read" data-kind="resolved">
-            <div class="note-box-header">
-              <div class="note-title-cluster">
-                <span class="note-dot dot-green" title="تصنيف آمن ومحلول / أخضر" aria-hidden="true"></span>
-                <h3 class="note-title" data-i18n="n3.t">Cross-Site Request Forgery (CSRF) confirmed patched & verified</h3>
-              </div>
-              <div class="note-meta-cluster">
-                <span class="note-pill pill-green" data-i18n="n3.pill">Safe · Resolved</span>
-                <span class="note-time-chip">
-                  <svg class="ico"><use href="#i-clock"/></svg>
-                  <time data-i18n="n3.time">1d ago</time>
-                </span>
-              </div>
-            </div>
-
-            <p class="note-desc" data-i18n="n3.b">Automated regression testing verified anti-CSRF token verification and SameSite strict cookies across profile modification forms. Vulnerability marked as resolved.</p>
-
-            <div class="note-context-bar">
-              <span class="note-context-item">
-                <svg class="ico"><use href="#i-shield-check"/></svg>
-                <code data-i18n="n3.target">PUT /api/v1/user/profile · CSRF Defense Active</code>
-              </span>
-              <span class="note-cve-tag" data-i18n="n3.vulnType">Resolved Vulnerability · Safe</span>
-            </div>
-
-            <div class="note-box-footer">
-              <div class="note-actions">
-                <button class="note-action-btn primary" type="button" data-go="report">
-                  <svg class="ico"><use href="#i-shield-check"/></svg>
-                  <span data-i18n="n3.btn">View Audit Log</span>
-                </button>
-                <button class="note-action-btn secondary note-mark-single" type="button">
-                  <svg class="ico"><use href="#i-check"/></svg>
-                  <span data-i18n="note.markSingle">Mark read</span>
-                </button>
-              </div>
-              <span class="note-state-badge is-read" data-i18n="note.readStatus">Read</span>
-            </div>
-          </article>
-
-          <!-- Box 4: Red Dot (High Severity XSS / قوة عالية) -->
-          <article class="panel note note-box" data-kind="critical">
-            <div class="note-box-header">
-              <div class="note-title-cluster">
-                <span class="note-dot dot-red" title="تصنيف عالي / أحمر" aria-hidden="true"></span>
-                <h3 class="note-title" data-i18n="n4.t">Stored XSS vulnerability detected in review comments</h3>
-              </div>
-              <div class="note-meta-cluster">
-                <span class="note-pill pill-red" data-i18n="n4.pill">High Severity · XSS</span>
-                <span class="note-time-chip">
-                  <svg class="ico"><use href="#i-clock"/></svg>
-                  <time data-i18n="n4.time">2d ago</time>
-                </span>
-              </div>
-            </div>
-
-            <p class="note-desc" data-i18n="n4.b">Unescaped HTML rendering discovered in user review inputs. Malicious payloads could execute scripts in administrator browsers and compromise session cookies.</p>
-
-            <div class="note-context-bar">
-              <span class="note-context-item">
-                <svg class="ico"><use href="#i-alert-triangle"/></svg>
-                <code data-i18n="n4.target">GET /dashboard/comments · Stored XSS</code>
-              </span>
-              <span class="note-cve-tag" data-i18n="n4.vulnType">CWE-79 · CVSS 8.2</span>
-            </div>
-
-            <div class="note-box-footer">
-              <div class="note-actions">
-                <button class="note-action-btn primary" type="button" data-go="report">
-                  <svg class="ico"><use href="#i-shield"/></svg>
-                  <span data-i18n="n4.btn">View Security Report</span>
-                </button>
-                <button class="note-action-btn secondary note-mark-single" type="button">
-                  <svg class="ico"><use href="#i-check"/></svg>
-                  <span data-i18n="note.markSingle">Mark read</span>
-                </button>
-              </div>
-              <span class="note-state-badge unread" data-i18n="note.unread">New</span>
-            </div>
-          </article>
-
-          <!-- Box 5: Blue Dot (System Maintenance / معلوماتي) -->
-          <article class="panel note note-box read" data-kind="system">
-            <div class="note-box-header">
-              <div class="note-title-cluster">
-                <span class="note-dot dot-blue" title="تصنيف نظام / أزرق" aria-hidden="true"></span>
-                <h3 class="note-title" data-i18n="n5.t">AI security engine ruleset updated · Maintenance note</h3>
-              </div>
-              <div class="note-meta-cluster">
-                <span class="note-pill pill-blue" data-i18n="n5.pill">Platform · Maintenance</span>
-                <span class="note-time-chip">
-                  <svg class="ico"><use href="#i-clock"/></svg>
-                  <time data-i18n="n5.time">5d ago</time>
-                </span>
-              </div>
-            </div>
-
-            <p class="note-desc" data-i18n="n5.b">OWASP Top 10 rule definitions and Python/JavaScript vulnerability heuristics updated to v2.4. Platform operations and scheduled scans remain active.</p>
-
-            <div class="note-context-bar">
-              <span class="note-context-item">
-                <svg class="ico"><use href="#i-cpu"/></svg>
-                <code data-i18n="n5.target">AISAWA Engine v2.4 · Ruleset #4491</code>
-              </span>
-              <span class="note-cve-tag" data-i18n="n5.vulnType">System Maintenance · Routine</span>
-            </div>
-
-            <div class="note-box-footer">
-              <div class="note-actions">
-                <button class="note-action-btn primary" type="button" data-go="new-scan">
-                  <svg class="ico"><use href="#i-scan"/></svg>
-                  <span data-i18n="n5.btn">Run Scan with New Rules</span>
-                </button>
-                <button class="note-action-btn secondary note-mark-single" type="button">
-                  <svg class="ico"><use href="#i-check"/></svg>
-                  <span data-i18n="note.markSingle">Mark read</span>
-                </button>
-              </div>
-              <span class="note-state-badge is-read" data-i18n="note.readStatus">Read</span>
-            </div>
-          </article>
+        <div class="note-boxes-stack" id="note-boxes-stack"></div>
+        <div class="load-more-wrap" id="note-load-more-wrap" hidden>
+          <button class="btn ghost small" type="button" id="note-load-more" data-i18n="note.loadMore">Load more notifications</button>
         </div>
       </section>
 
       <section class="page" data-screen="settings" hidden>
-        <div class="page-head"><div><h1 data-i18n="nav.settings">Settings</h1><p data-i18n="set.sub">Account details and preferences.</p></div></div>
+        <div class="page-head">
+          <div>
+            <div class="head-badge-row">
+              <h1 data-i18n="nav.settings">Settings</h1>
+              <span class="demo-pill" data-i18n="demo.settingsHint">Theme & language save locally · Profile & email alerts await backend API</span>
+            </div>
+            <p data-i18n="set.sub">Account details and preferences.</p>
+          </div>
+        </div>
+        <div class="scan-status-box" id="settings-status-box" role="status" aria-live="polite" hidden></div>
         <div class="settings">
           <section class="panel">
             <div class="profile-row">
@@ -1561,6 +1446,7 @@ cursor.execute(query, (username,))</pre>
             <input id="set-email" type="email" value="120220782@std.up.edu.ps">
             <label for="set-pass" data-i18n="auth.password">Password</label>
             <input id="set-pass" type="password" value="placeholder" readonly>
+            <div style="margin-top:14px"><button class="btn small" type="button" id="set-save-btn" data-i18n="set.saveProfile">Save profile</button></div>
           </section>
           <section class="panel">
             <h2 data-i18n="set.prefs">Preferences</h2>
@@ -1570,8 +1456,8 @@ cursor.execute(query, (username,))</pre>
               <option value="en">English</option>
               <option value="ar">العربية</option>
             </select>
-            <div class="switch"><span data-i18n="set.mailScan">Email when a scan finishes</span><input type="checkbox" checked data-i18n-aria="set.mailScanAria" aria-label="Scan email"></div>
-            <div class="switch"><span data-i18n="set.mailCrit">Email for critical findings</span><input type="checkbox" checked data-i18n-aria="set.mailCritAria" aria-label="Critical email"></div>
+            <div class="switch"><span data-i18n="set.mailScan">Email when a scan finishes</span><input id="set-mail-scan" type="checkbox" checked data-i18n-aria="set.mailScanAria" aria-label="Scan email"></div>
+            <div class="switch"><span data-i18n="set.mailCrit">Email for critical findings</span><input id="set-mail-crit" type="checkbox" checked data-i18n-aria="set.mailCritAria" aria-label="Critical email"></div>
           </section>
         </div>
       </section>

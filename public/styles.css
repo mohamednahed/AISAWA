@@ -114,7 +114,7 @@ body {
   line-height: 1.55;
   min-height: 100vh;
   -webkit-font-smoothing: antialiased;
-  transition: background-color 0.3s var(--ease), color 0.3s var(--ease);
+  transition: background-color 0.2s var(--ease), color 0.2s var(--ease);
 }
 
 html[data-theme="dark"] body {
@@ -308,12 +308,12 @@ input#target-url {
 @keyframes pop { from { opacity: 0; transform: scale(0.88); } to { opacity: 1; transform: none; } }
 @keyframes spin { to { transform: rotate(360deg); } }
 
-[data-screen="landing"]:not([hidden]) .window { animation: rise 0.7s 0.12s var(--ease) both; }
-.page:not([hidden]) > * { animation: rise 0.45s var(--ease) both; }
-.page:not([hidden]) > :nth-child(2) { animation-delay: 0.05s; }
-.page:not([hidden]) > :nth-child(3) { animation-delay: 0.1s; }
-.page:not([hidden]) > :nth-child(4) { animation-delay: 0.15s; }
-.page:not([hidden]) > :nth-child(5) { animation-delay: 0.2s; }
+[data-screen="landing"]:not([hidden]) .window { animation: rise 0.55s 0.08s var(--ease) both; }
+.page:not([hidden]) > * { animation: rise 0.26s var(--ease) both; }
+.page:not([hidden]) > :nth-child(2) { animation-delay: 0.03s; }
+.page:not([hidden]) > :nth-child(3) { animation-delay: 0.06s; }
+.page:not([hidden]) > :nth-child(4) { animation-delay: 0.09s; }
+.page:not([hidden]) > :nth-child(5) { animation-delay: 0.12s; }
 
 /* ---------- Buttons ---------- */
 .btn {
@@ -2315,6 +2315,11 @@ html[data-theme="dark"] .btn-auth-primary {
   backdrop-filter: var(--glass-blur);
   box-shadow: inset -1px 0 0 rgba(255, 255, 255, 0.14);
   overflow-y: auto;
+  transition: background-color 0.2s var(--ease), border-color 0.2s var(--ease);
+}
+html[data-theme="dark"] .side {
+  background: rgba(7, 17, 34, 0.84);
+  box-shadow: inset -1px 0 0 rgba(186, 230, 253, 0.12);
 }
 .side-header {
   display: flex;
@@ -2391,6 +2396,11 @@ html[dir="rtl"] .nav-link.is-active::before { border-radius: 3px 0 0 3px; }
   -webkit-backdrop-filter: var(--glass-blur);
   backdrop-filter: var(--glass-blur);
   box-shadow: 0 4px 24px rgba(15, 23, 42, 0.04);
+  transition: background-color 0.2s var(--ease), border-color 0.2s var(--ease);
+}
+html[data-theme="dark"] .topbar {
+  background: rgba(7, 17, 34, 0.82);
+  box-shadow: 0 4px 24px rgba(2, 10, 24, 0.45);
 }
 .topbar-logo-btn {
   width: 50px;
@@ -2909,11 +2919,12 @@ html[dir="rtl"] .report-list button:hover, html[dir="rtl"] .finding:hover { tran
   backdrop-filter: blur(10px);
   color: var(--muted);
   border-radius: 999px; padding: 5px 12px; font-size: 12.5px; font-weight: 500;
-  transition: background-color 0.18s, color 0.18s, border-color 0.18s, transform 0.18s var(--ease);
+  transition: background-color 0.15s, color 0.15s, border-color 0.15s, transform 0.18s var(--ease);
 }
-button.chip:hover { border-color: color-mix(in srgb, var(--accent) 45%, var(--glass-border)); color: var(--accent); background: var(--glass-bg-strong); transform: translateY(-1px); }
-.chip.is-on { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
-button.chip.is-on:hover { color: var(--on-accent); }
+button.chip:not(.is-on):hover { border-color: color-mix(in srgb, var(--accent) 45%, var(--glass-border)); color: var(--accent); background: var(--glass-bg-strong); transform: translateY(-1px); }
+.chip.is-on,
+button.chip.is-on,
+button.chip.is-on:hover { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
 
 /* ---------- Progress ---------- */
 .pipeline { display: flex; flex-direction: column; }
@@ -4203,5 +4214,225 @@ select:focus-visible {
   }
   tr.clickable td:last-child::after {
     content: "" !important;
+  }
+}
+
+/* ---------- Phase 4: Bell Dropdown, Upload Confirmation/Progress, Assistant Retry & History ---------- */
+.bell-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+.bell-dropdown {
+  position: absolute;
+  top: calc(100% + 10px);
+  inset-inline-end: 0;
+  width: min(370px, calc(100vw - 24px));
+  padding: 14px;
+  border-radius: 16px;
+  z-index: 60;
+  box-shadow: 0 20px 44px rgba(2, 16, 36, 0.24);
+  background: rgba(255, 255, 255, 0.96);
+  -webkit-backdrop-filter: blur(20px) saturate(1.4);
+  backdrop-filter: blur(20px) saturate(1.4);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+html[data-theme="dark"] .bell-dropdown {
+  background: rgba(9, 20, 40, 0.96);
+  border-color: rgba(186, 230, 253, 0.24);
+}
+.bell-item-mark {
+  white-space: nowrap;
+  flex-shrink: 0;
+  font-size: 12px;
+}
+.bell-dropdown[hidden] {
+  display: none !important;
+}
+.bell-dropdown-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.bell-head-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.bell-demo-banner {
+  margin: 0;
+  padding: 5px 10px;
+  border-radius: 8px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+.bell-dropdown-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 310px;
+  overflow-y: auto;
+}
+.bell-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: var(--glass-sub);
+  border: 1px solid var(--glass-border);
+}
+.bell-item.is-unread {
+  border-color: color-mix(in srgb, var(--accent) 42%, var(--glass-border));
+}
+.bell-item-main {
+  flex: 1 1 auto;
+  min-width: 0;
+  background: none;
+  border: 0;
+  padding: 0;
+  text-align: start;
+  cursor: pointer;
+  color: inherit;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.bell-item-title {
+  font-size: 12.5px;
+  font-weight: 650;
+  color: var(--ink);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.bell-item-meta {
+  font-size: 11.5px;
+  color: var(--muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.bell-dropdown-empty,
+.bell-dropdown-error {
+  margin: 0;
+  font-size: 12.5px;
+  text-align: center;
+  padding: 12px 8px;
+  color: var(--muted);
+}
+.bell-dropdown-error {
+  color: var(--critical);
+}
+.bell-dropdown-foot {
+  display: flex;
+  justify-content: center;
+  padding-top: 4px;
+  border-top: 1px solid var(--line);
+}
+
+.scan-confirm-box {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+  padding: 9px 12px;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink);
+  background: color-mix(in srgb, var(--critical) 10%, var(--glass-bg));
+  border: 1px solid color-mix(in srgb, var(--critical) 32%, transparent);
+}
+.scan-confirm-box[hidden],
+.scan-upload-wrap[hidden],
+.load-more-wrap[hidden] {
+  display: none !important;
+}
+.scan-confirm-actions,
+.scan-upload-actions,
+.report-head-actions,
+.chat-head-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.scan-upload-wrap {
+  margin-top: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.scan-upload-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 13px;
+}
+
+.chat-context-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.chat-threads-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.bubble-code {
+  margin: 8px 0 4px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 12px;
+  line-height: 1.5;
+  overflow-x: auto;
+  white-space: pre-wrap;
+  background: var(--glass-bg-strong);
+  border: 1px solid var(--glass-border);
+  color: var(--ink);
+}
+.bubble-fail-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 8px;
+  padding-top: 6px;
+  border-top: 1px solid color-mix(in srgb, var(--critical) 30%, transparent);
+  font-size: 12px;
+  color: var(--critical);
+}
+
+.vuln-ai-box[hidden] {
+  display: none !important;
+}
+.load-more-wrap {
+  display: flex;
+  justify-content: center;
+  margin-top: 16px;
+}
+.scan-status-box.is-error {
+  color: var(--critical);
+  background: color-mix(in srgb, var(--critical) 11%, var(--glass-bg));
+  border-color: color-mix(in srgb, var(--critical) 35%, transparent);
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
   }
 }

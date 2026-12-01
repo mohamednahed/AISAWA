@@ -4,9 +4,11 @@ import { show } from "../core/router.ts";
 import { closeForgotModal, initAuthFeature, openForgotModal, togglePasswordVisibility } from "./auth.feature.ts";
 import { fillChatPrompt, initChatFeature, selectChatThread } from "./chat.feature.ts";
 import { initDashboardFeature } from "./dashboard.feature.ts";
+import { initHistoryFeature } from "./history.feature.ts";
 import { initNotificationsFeature } from "./notifications.feature.ts";
 import { getActiveFindingId, initReportFeature } from "./report.feature.ts";
 import { initScanFeature } from "./scan.feature.ts";
+import { initSettingsFeature } from "./settings.feature.ts";
 import { initThemeFeature, toggleTheme } from "./theme.feature.ts";
 
 let featuresInitialized = false;
@@ -22,6 +24,8 @@ export function initFeatures(): void {
   initNotificationsFeature();
   initScanFeature();
   initChatFeature();
+  initHistoryFeature();
+  initSettingsFeature();
 
   byId<HTMLSelectElement>("lang")?.addEventListener("change", (event) => {
     const target = event.target as HTMLSelectElement;
@@ -83,8 +87,8 @@ export function initFeatures(): void {
 
     if (go.dataset.go === "chat" && go.closest("[data-screen='vulnerability']")) {
       const activeId = getActiveFindingId();
-      if (activeId === "sqli" || activeId === "xss" || activeId === "csrf") {
-        selectChatThread(activeId);
+      if (activeId) {
+        void selectChatThread(activeId);
       }
     }
 
@@ -94,6 +98,7 @@ export function initFeatures(): void {
 
 export { syncChatLocale } from "./chat.feature.ts";
 export { syncDashboardLocale } from "./dashboard.feature.ts";
+export { syncHistoryLocale } from "./history.feature.ts";
 export { updateNotificationStats } from "./notifications.feature.ts";
 export { syncReportLocale } from "./report.feature.ts";
 export { syncScanLocale } from "./scan.feature.ts";

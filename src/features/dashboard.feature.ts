@@ -1,26 +1,90 @@
-import { byId, qsa } from "../core/dom-helpers.ts";
+import { byId, clearChildren, createEl, qs, qsa } from "../core/dom-helpers.ts";
 import { getLang, t } from "../core/i18n.ts";
 import { show } from "../core/router.ts";
+import {
+  calculateSeverityDistribution,
+  toBooleanFlag,
+  toNonNegativeInt,
+  toSafeString,
+} from "../core/transformers.ts";
+import { mapApiErrorToI18nKey, type ApiClientError } from "../services/api-client.ts";
+import type { DashboardAdapter, DashboardSummaryData } from "../services/contracts.ts";
+import { integrationService } from "../services/integration.service.ts";
+import { sessionService } from "../services/session.service.ts";
 
 export type DashboardPreviewState = "ready" | "loading" | "empty" | "error";
 
-export interface LocalDemoDashboardSummary {
-  readonly isLocalDemo: true;
-  readonly totalScans: number;
-  readonly completedScans: number;
-  readonly openFindings: number;
-  readonly criticalFindings: number;
-}
-
-export const LOCAL_DEMO_DASHBOARD: LocalDemoDashboardSummary = {
+export const LOCAL_DEMO_DASHBOARD: DashboardSummaryData = {
   isLocalDemo: true,
   totalScans: 124,
   completedScans: 118,
   openFindings: 42,
   criticalFindings: 3,
+  severityCounts: {
+    critical: 3,
+    high: 12,
+    medium: 15,
+    low: 12,
+  },
+  activityPoints: [
+    { dateLabel: "05 Oct", count: 6 },
+    { dateLabel: "08 Oct", count: 11 },
+    { dateLabel: "12 Oct", count: 9 },
+    { dateLabel: "16 Oct", count: 16 },
+    { dateLabel: "19 Oct", count: 14 },
+    { dateLabel: "23 Oct", count: 21 },
+    { dateLabel: "26 Oct", count: 18 },
+    { dateLabel: "29 Oct", count: 24 },
+    { dateLabel: "02 Nov", count: 22 },
+  ],
+  recentScans: [
+    { id: "s1", target: "api.example.com", status: "running", date: "01/11/2026", auditId: "s1" },
+    { id: "s2", target: "billing.py", status: "completed", date: "28/10/2026", reportId: "r2" },
+    { id: "s3", target: "shop.example.com", status: "critical", date: "21/10/2026", reportId: "r3" },
+    { id: "s4", target: "legacy.example.com", status: "failed", date: "12/10/2026" },
+  ],
+  recentReports: [
+    { id: "r1", target: "api.example.com", summary: "3 critical · 28/10/2026", summaryAr: "3 حرجة · 28/10/2026", reportId: "r1" },
+    { id: "r2", target: "checkout.js", summary: "1 high · 21/10/2026", summaryAr: "1 عالية · 21/10/2026", reportId: "r2" },
+    { id: "r3", target: "SQL injection on login", summary: "Critical · details", summaryAr: "حرجة · التفاصيل", findingId: "sqli" },
+  ],
 };
 
+let dashboardAdapter: DashboardAdapter | null = null;
+let currentDashData: DashboardSummaryData = LOCAL_DEMO_DASHBOARD;
 let currentDashState: DashboardPreviewState = "ready";
+let dashErrorText = "";
+let activeDashController: AbortController | null = null;
+
+export function setDashboardAdapter(adapter: DashboardAdapter | null): void {
+  dashboardAdapter = adapter;
+}
+
+export function transformDashboardSummary(raw: Partial<DashboardSummaryData>): DashboardSummaryData {
+  const counts = {
+    critical: toNonNegativeInt(raw.severityCounts?.critical ?? raw.criticalFindings),
+    high: toNonNegativeInt(raw.severityCounts?.high),
+    medium: toNonNegativeInt(raw.severityCounts?.medium),
+    low: toNonNegativeInt(raw.severityCounts?.low),
+  };
+
+  return {
+    isLocalDemo: toBooleanFlag(raw.isLocalDemo, false),
+    totalScans: toNonNegativeInt(raw.totalScans),
+    completedScans: toNonNegativeInt(raw.completedScans),
+    openFindings: toNonNegativeInt(raw.openFindings ?? counts.critical + counts.high + counts.medium + counts.low),
+    criticalFindings: toNonNegativeInt(raw.criticalFindings ?? counts.critical),
+    severityCounts: counts,
+    activityPoints: Array.isArray(raw.activityPoints)
+      ? raw.activityPoints.map((pt) => ({
+          dateLabel: toSafeString(pt.dateLabel),
+          count: toNonNegativeInt(pt.count),
+        }))
+      : [],
+    recentScans: Array.isArray(raw.recentScans) ? raw.recentScans : [],
+    recentReports: Array.isArray(raw.recentReports) ? raw.recentReports : [],
+  };
+}
 
 function applyDashboardSearchFilter(rawQuery: string): void {
   const query = rawQuery.trim().toLowerCase();
@@ -56,8 +120,108 @@ function applyDashboardSearchFilter(rawQuery: string): void {
   if (historyEmpty) historyEmpty.hidden = visibleHistory > 0;
 }
 
-export function setDashboardState(nextState: DashboardPreviewState): void {
+export function renderDashboardData(data: DashboardSummaryData): void {
+  currentDashData = data;
+  const dist = calculateSeverityDistribution(data.severityCounts);
+
+  const statScans = byId("dash-stat-scans");
+  const statCompleted = byId("dash-stat-completed");
+  const statOpen = byId("dash-stat-open");
+  const statCritical = byId("dash-stat-critical");
+
+  if (statScans) statScans.textContent = String(data.totalScans);
+  if (statCompleted) statCompleted.textContent = String(data.completedScans);
+  if (statOpen) statOpen.textContent = String(data.openFindings);
+  if (statCritical) statCritical.textContent = String(data.criticalFindings);
+
+  const donutCount = byId("dash-donut-count");
+  if (donutCount) donutCount.textContent = String(dist.total);
+
+  const donutEl = byId<HTMLElement>("dash-donut");
+  if (donutEl) {
+    donutEl.style.setProperty("--a", dist.conicStops.a);
+    donutEl.style.setProperty("--b", dist.conicStops.b);
+    donutEl.style.setProperty("--c", dist.conicStops.c);
+  }
+
+  const levels = ["critical", "high", "medium", "low"] as const;
+  levels.forEach((lvl) => {
+    const row = qs<HTMLElement>(`#dash-sev-legend .sev-row.${lvl}`);
+    if (!row) return;
+    const fill = row.querySelector<HTMLElement>(".sev-fill");
+    const countEl = row.querySelector<HTMLElement>(".sev-count");
+    const pctEl = row.querySelector<HTMLElement>(".sev-pct");
+    if (fill) fill.style.width = `${dist.percentages[lvl]}%`;
+    if (countEl) countEl.textContent = String(data.severityCounts[lvl]);
+    if (pctEl) pctEl.textContent = `${dist.percentages[lvl]}%`;
+  });
+
+  const activityBody = byId("dash-activity-body");
+  if (activityBody) {
+    clearChildren(activityBody);
+    data.recentScans.forEach((scan) => {
+      const tr = createEl("tr");
+      const canOpen = scan.status !== "failed";
+      if (canOpen) {
+        tr.className = "clickable";
+        tr.setAttribute("tabindex", "0");
+        tr.dataset.go = scan.status === "running" ? "progress" : "report";
+      }
+
+      tr.appendChild(createEl("td", { text: scan.target }));
+
+      const statusTd = createEl("td");
+      const badgeClass =
+        scan.status === "completed"
+          ? "badge ok"
+          : scan.status === "critical"
+            ? "badge critical"
+            : scan.status === "failed"
+              ? "badge fail"
+              : "badge";
+      statusTd.appendChild(createEl("span", { className: badgeClass, text: t(`st.${scan.status}`) }));
+      tr.appendChild(statusTd);
+
+      tr.appendChild(createEl("td", { text: scan.date }));
+      tr.appendChild(
+        createEl("td", {
+          text: scan.status === "running" ? t("col.view") : scan.status === "failed" ? "" : t("col.report"),
+        })
+      );
+
+      activityBody.appendChild(tr);
+    });
+  }
+
+  const reportsList = byId("dash-reports-list");
+  if (reportsList) {
+    clearChildren(reportsList);
+    const lang = getLang();
+    data.recentReports.forEach((rep) => {
+      const li = createEl("li");
+      const btn = createEl("button", {
+        attrs: {
+          type: "button",
+          "data-go": rep.findingId ? "vulnerability" : "report",
+          ...(rep.findingId ? { "data-finding": rep.findingId } : {}),
+        },
+      });
+      const titleText = rep.findingId === "sqli" ? t("find.sqli") : rep.target;
+      btn.appendChild(document.createTextNode(titleText));
+      btn.appendChild(
+        createEl("small", {
+          text: lang === "ar" && rep.summaryAr ? rep.summaryAr : rep.summary,
+        })
+      );
+      li.appendChild(btn);
+      reportsList.appendChild(li);
+    });
+  }
+}
+
+export function setDashboardState(nextState: DashboardPreviewState, errText = ""): void {
   currentDashState = nextState;
+  dashErrorText = errText;
 
   qsa<HTMLButtonElement>("[data-dash-state]").forEach((btn) => {
     btn.classList.toggle("is-on", btn.dataset.dashState === nextState);
@@ -98,14 +262,55 @@ export function setDashboardState(nextState: DashboardPreviewState): void {
   } else {
     spinner.hidden = true;
     titleEl.textContent = t("ui.errorTitle");
-    descEl.textContent = t("demo.dashHint");
+    descEl.textContent = dashErrorText || t("demo.dashHint");
     actionBtn.textContent = t("ui.retry");
     actionBtn.hidden = false;
   }
 }
 
+export async function loadDashboard(search = ""): Promise<void> {
+  if (!dashboardAdapter || !integrationService.isFeatureApiReady("dashboard")) {
+    renderDashboardData(LOCAL_DEMO_DASHBOARD);
+    setDashboardState("ready");
+    if (search) applyDashboardSearchFilter(search);
+    return;
+  }
+
+  activeDashController?.abort();
+  const controller = new AbortController();
+  activeDashController = controller;
+
+  setDashboardState("loading");
+
+  try {
+    const raw = await dashboardAdapter.getDashboardSummary({
+      search: search || undefined,
+      signal: controller.signal,
+    });
+    if (controller.signal.aborted) return;
+
+    const normalized = transformDashboardSummary(raw);
+    renderDashboardData(normalized);
+
+    if (
+      normalized.totalScans === 0 &&
+      normalized.recentScans.length === 0 &&
+      normalized.recentReports.length === 0
+    ) {
+      setDashboardState("empty");
+      return;
+    }
+
+    setDashboardState("ready");
+  } catch (error) {
+    if ((error as ApiClientError)?.isAborted) return;
+    setDashboardState("error", t(mapApiErrorToI18nKey(error)));
+  }
+}
+
 export function syncDashboardLocale(): void {
-  setDashboardState(currentDashState);
+  renderDashboardData(currentDashData);
+  setDashboardState(currentDashState, dashErrorText);
 }
 
 export function initDashboardFeature(): void {
@@ -122,7 +327,11 @@ export function initDashboardFeature(): void {
       search.value = "";
       applyDashboardSearchFilter("");
     }
-    setDashboardState("ready");
+    if (dashboardAdapter && integrationService.isFeatureApiReady("dashboard")) {
+      void loadDashboard();
+    } else {
+      setDashboardState("ready");
+    }
   });
 
   const searchInput = byId<HTMLInputElement>("topbar-search");
@@ -130,7 +339,6 @@ export function initDashboardFeature(): void {
     applyDashboardSearchFilter(searchInput.value);
   });
 
-  // Chart point tooltip interaction (hover + keyboard focus)
   const tooltip = byId("dash-chart-tooltip");
   const chartStage = tooltip?.closest<HTMLElement>(".chart-stage");
   const chartCircles = qsa<SVGCircleElement>(".chart-pts circle");
@@ -162,7 +370,6 @@ export function initDashboardFeature(): void {
     circle.addEventListener("blur", hideChartTooltip);
   });
 
-  // Keyboard activation for clickable table rows and logo clusters
   document.addEventListener("keydown", (event) => {
     if (event.key !== "Enter" && event.key !== " ") return;
     const target = event.target as HTMLElement | null;
@@ -174,5 +381,12 @@ export function initDashboardFeature(): void {
     show(clickable.dataset.go);
   });
 
+  sessionService.onSessionChange((state) => {
+    if (state.isAuthenticated) {
+      void loadDashboard();
+    }
+  });
+
+  renderDashboardData(LOCAL_DEMO_DASHBOARD);
   setDashboardState("ready");
 }

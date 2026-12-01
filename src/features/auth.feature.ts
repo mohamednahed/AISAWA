@@ -3,6 +3,7 @@ import { EMAIL_RE, byId, qs, setButtonLoading, setFieldError, showToast } from "
 import { t } from "../core/i18n.ts";
 import { show } from "../core/router.ts";
 import { readStorage, removeStorage, writeStorage } from "../core/storage.ts";
+import { sessionService } from "../services/session.service.ts";
 
 export function checkPasswordStrength(val: string): number {
   if (!val) return 0;
@@ -129,13 +130,14 @@ export function initAuthFeature(): void {
     if (!validName || !validEmail || !validPass || !validConfirm || !validTerms) return;
 
     const btn = byId<HTMLButtonElement>("su-submit-btn");
-    setButtonLoading(btn, true, t("auth.loadingCreating"));
+    if (!sessionService.isBackendAuthConfigured()) {
+      sessionService.enterLocalDemoPreview(nameInput?.value.trim(), emailInput?.value.trim());
+      showToast(t("auth.successSignup"), 3600);
+      show("dashboard");
+      return;
+    }
 
-    window.setTimeout(() => {
-      setButtonLoading(btn, false, t("auth.signupSubmit"));
-      showToast(t("auth.successSignup"));
-      window.setTimeout(() => show("dashboard"), 500);
-    }, 700);
+    setButtonLoading(btn, true, t("auth.loadingCreating"));
   });
 
   byId("login-form")?.addEventListener("submit", (event) => {
@@ -164,13 +166,14 @@ export function initAuthFeature(): void {
     }
 
     const btn = byId<HTMLButtonElement>("login-submit-btn");
-    setButtonLoading(btn, true, t("auth.loadingSigning"));
+    if (!sessionService.isBackendAuthConfigured()) {
+      sessionService.enterLocalDemoPreview(undefined, emailInput.value.trim());
+      showToast(t("auth.successLogin"), 3600);
+      show("dashboard");
+      return;
+    }
 
-    window.setTimeout(() => {
-      setButtonLoading(btn, false, t("auth.loginSubmit"));
-      showToast(t("auth.successLogin"));
-      window.setTimeout(() => show("dashboard"), 500);
-    }, 700);
+    setButtonLoading(btn, true, t("auth.loadingSigning"));
   });
 
   byId("forgot-form")?.addEventListener("submit", (event) => {
@@ -178,20 +181,15 @@ export function initAuthFeature(): void {
     const emailInput = byId<HTMLInputElement>("forgot-email");
     const emailErr = byId("forgot-email-err");
     const successAlert = byId("forgot-success");
-    const btn = byId<HTMLButtonElement>("forgot-submit-btn");
 
     if (!setFieldError(emailInput, emailErr, !emailInput || !EMAIL_RE.test(emailInput.value.trim()) ? t("auth.errEmail") : "")) {
       return;
     }
 
-    setButtonLoading(btn, true);
-
-    window.setTimeout(() => {
-      setButtonLoading(btn, false);
+    if (!sessionService.isBackendAuthConfigured()) {
       if (successAlert) successAlert.hidden = false;
-      showToast(t("auth.resetSuccess"));
-      window.setTimeout(closeForgotModal, 2200);
-    }, 800);
+      showToast(t("auth.resetSuccess"), 4000);
+    }
   });
 
   const savedEmail = readStorage(APP_CONFIG.storageKeys.rememberEmail);
@@ -199,4 +197,15 @@ export function initAuthFeature(): void {
     const loginEmail = byId<HTMLInputElement>("login-email");
     if (loginEmail) loginEmail.value = savedEmail;
   }
+
+  sessionService.bindApiUnauthorizedHandler();
+  sessionService.onSessionExpired(() => {
+    showToast(t("err.sessionExpired"), 3800);
+    show("login");
+  });
+
+  byId("logout-btn")?.addEventListener("click", () => {
+    sessionService.clearSession();
+    show("login");
+  });
 }

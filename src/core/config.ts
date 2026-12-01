@@ -1,6 +1,19 @@
 export type SupportedLang = "en" | "ar";
 export type ThemeMode = "light" | "dark";
 
+export type FeatureIntegrationKey =
+  | "auth"
+  | "dashboard"
+  | "notifications"
+  | "reports"
+  | "assistant"
+  | "uploads"
+  | "history"
+  | "settings";
+
+export type RuntimeDataMode = "local-demo" | "api-connected";
+export type ContractStatus = "PENDING_BACKEND_CONTRACT" | "CONFIRMED";
+
 export type ScreenId =
   | "landing"
   | "login"
@@ -50,6 +63,7 @@ export const NAV_PARENT_MAP: Partial<Record<ScreenId, ScreenId>> = {
 };
 
 const env = (import.meta as ImportMeta & { env?: Record<string, string | undefined> }).env ?? {};
+const normalizedBaseUrl = (env.VITE_API_BASE_URL ?? "").trim().replace(/\/+$/, "");
 
 export const APP_CONFIG = {
   appName: "AISAWA",
@@ -62,6 +76,19 @@ export const APP_CONFIG = {
     rememberEmail: "aisawa-remember-email",
   },
   // Populated externally when backend integration begins; never hardcoded or invented.
-  apiBaseUrl: env.VITE_API_BASE_URL ?? "",
+  apiBaseUrl: normalizedBaseUrl,
   requestTimeoutMs: 15000,
+  uploadLimits: {
+    allowedExtensions: [".py", ".js", ".jsx", ".ts"] as readonly string[],
+    maxFileBytes: 2 * 1024 * 1024,
+    maxFilesPerScan: 10,
+  },
+} as const;
+
+export const API_INTEGRATION_CONFIG = {
+  apiBaseUrl: normalizedBaseUrl,
+  isBaseUrlConfigured: normalizedBaseUrl.length > 0,
+  requestTimeoutMs: APP_CONFIG.requestTimeoutMs,
+  // Auth mechanism (Bearer header vs HttpOnly session cookie + CSRF) is PENDING backend confirmation.
+  authMechanismStatus: "PENDING" as const,
 } as const;
