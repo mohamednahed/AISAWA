@@ -9,9 +9,11 @@ import {
   syncScanLocale,
   syncThemeControls,
   updateNotificationStats,
+  verifyInitialSession,
 } from "./features/index.ts";
+import { sessionService } from "./services/session.service.ts";
 
-function bootstrap(): void {
+async function bootstrap(): Promise<void> {
   onLanguageChange(() => {
     syncThemeControls();
     syncDashboardLocale();
@@ -25,7 +27,12 @@ function bootstrap(): void {
   initFeatures();
   initRouter();
   applyLang();
+
+  if (sessionService.isBackendAuthConfigured()) {
+    await verifyInitialSession();
+  }
+
   show(getCurrentScreen());
 }
 
-bootstrap();
+void bootstrap();

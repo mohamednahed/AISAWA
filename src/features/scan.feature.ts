@@ -1,20 +1,52 @@
 import { APP_CONFIG } from "../core/config.ts";
 import { byId, clearChildren, createEl, formatFileSize, showToast } from "../core/dom-helpers.ts";
 import { getLang, t } from "../core/i18n.ts";
-import { show } from "../core/router.ts";
+import { onRouteChange, show } from "../core/router.ts";
+import {
+  assertArray,
+  assertRecord,
+  createInvalidResponseError,
+  toBooleanFlag,
+  toNonNegativeInt,
+  toSafeString,
+} from "../core/transformers.ts";
 import { mapApiErrorToI18nKey, type ApiClientError } from "../services/api-client.ts";
-import type { AttachmentOwnerScope, AttachmentRecord, AttachmentsAdapter } from "../services/contracts.ts";
+import type {
+  AttachmentOwnerScope,
+  AttachmentRecord,
+  AttachmentsAdapter,
+  AuditProgressAdapter,
+  AuditProgressData,
+  AuditRunStatus,
+} from "../services/contracts.ts";
 import { integrationService } from "../services/integration.service.ts";
 
 const ALLOWED_EXTENSIONS = new Set(APP_CONFIG.uploadLimits.allowedExtensions);
 const MAX_FILE_BYTES = APP_CONFIG.uploadLimits.maxFileBytes;
 const MAX_FILES_COUNT = APP_CONFIG.uploadLimits.maxFilesPerScan;
+export const AUDIT_PROGRESS_POLL_INTERVAL_MS = 4000;
+
+const ALLOWED_EXPLICIT_MIMES = new Set([
+  "application/javascript",
+  "application/x-javascript",
+  "application/ecmascript",
+  "application/typescript",
+  "application/x-typescript",
+  "application/x-python",
+  "application/x-python-code",
+  "application/octet-stream",
+]);
 
 export type UploadStatus = "idle" | "uploading" | "uploaded" | "failed";
 
 let selectedFiles: File[] = [];
 let confirmedAttachments: AttachmentRecord[] = [];
 let attachmentsAdapter: AttachmentsAdapter | null = null;
+let auditProgressAdapter: AuditProgressAdapter | null = null;
+let activeAuditId: string | null = null;
+let progressPollTimer: ReturnType<typeof setInterval> | null = null;
+let activeProgressController: AbortController | null = null;
+let scanRouteListenerBound = false;
 let uploadStatus: UploadStatus = "idle";
 let uploadProgressPct = 0;
 let activeUploadController: AbortController | null = null;
@@ -25,9 +57,28 @@ export function setAttachmentsAdapter(adapter: AttachmentsAdapter | null): void 
   attachmentsAdapter = adapter;
 }
 
+export function setAuditProgressAdapter(adapter: AuditProgressAdapter | null): void {
+  auditProgressAdapter = adapter;
+}
+
+export function getActiveAuditId(): string | null {
+  return activeAuditId;
+}
+
+export function stopAuditProgressPolling(): void {
+  if (progressPollTimer !== null) {
+    clearInterval(progressPollTimer);
+    progressPollTimer = null;
+  }
+  activeProgressController?.abort();
+  activeProgressController = null;
+}
+
 export function resetScanState(): void {
+  stopAuditProgressPolling();
   activeUploadController?.abort();
   activeUploadController = null;
+  activeAuditId = null;
   selectedFiles = [];
   confirmedAttachments = [];
   uploadStatus = "idle";
@@ -73,6 +124,14 @@ export function isValidHttpUrl(raw: string): boolean {
   }
 }
 
+export function isAllowedFileMime(file: File): boolean {
+  const rawMime = (file.type ?? "").split(";")[0].trim().toLowerCase();
+  if (!rawMime) return true;
+  if (rawMime === "text/html" || rawMime === "image/svg+xml") return false;
+  if (rawMime.startsWith("text/")) return true;
+  return ALLOWED_EXPLICIT_MIMES.has(rawMime);
+}
+
 export function validateIncomingFiles(
   incoming: File[],
   existing: readonly File[]
@@ -84,6 +143,10 @@ export function validateIncomingFiles(
     const ext = getFileExtension(item.name);
     if (!ALLOWED_EXTENSIONS.has(ext)) {
       errors.push(`${item.name}: ${t("scan.errType")}`);
+      continue;
+    }
+    if (!isAllowedFileMime(item)) {
+      errors.push(`${item.name}: ${t("scan.errMime")}`);
       continue;
     }
     if (item.size === 0) {
@@ -308,6 +371,8 @@ export async function submitScanOrUpload(payload: {
   ownershipConfirmed: boolean;
   ownerType?: AttachmentOwnerScope;
 }): Promise<boolean> {
+  if (uploadStatus === "uploading") return false;
+
   setScanError("");
   setScanStatus("");
 
@@ -358,20 +423,31 @@ export async function submitScanOrUpload(payload: {
         },
       });
       if (controller.signal.aborted) return false;
-      confirmedAttachments = result.attachments;
+
+      const rec = assertRecord(result, "upload response");
+      const rawAttachments = assertArray(rec.attachments, "uploaded attachments");
+      rawAttachments.forEach((att) => {
+        assertRecord(att, "uploaded attachment item");
+      });
+
+      confirmedAttachments = rawAttachments as AttachmentRecord[];
+      activeAuditId = rec.scanId ? toSafeString(rec.scanId).trim() || null : null;
       uploadStatus = "uploaded";
       uploadProgressPct = 100;
       renderUploadProgress();
       setScanStatus(t("scan.uploadSuccess"));
       showToast(t("scan.uploadSuccess"), 3200);
       show("progress");
+      if (activeAuditId && auditProgressAdapter && integrationService.isFeatureApiReady("uploads")) {
+        startAuditProgressPolling(activeAuditId);
+      }
       return true;
     } catch (error) {
       uploadStatus = "failed";
       renderUploadProgress();
       const errMsg = (error as ApiClientError)?.isAborted
         ? t("err.aborted")
-        : t("scan.uploadFailed");
+        : t(mapApiErrorToI18nKey(error));
       setScanError(errMsg);
       return false;
     }
@@ -382,6 +458,164 @@ export async function submitScanOrUpload(payload: {
   showToast(t("scan.validReady"), 3200);
   show("progress");
   return true;
+}
+
+function setProgressError(message = ""): void {
+  const errBox = byId("prog-error-box");
+  if (!errBox) return;
+  if (!message) {
+    errBox.hidden = true;
+    errBox.textContent = "";
+    return;
+  }
+  errBox.textContent = message;
+  errBox.hidden = false;
+}
+
+function validateAuditProgressData(raw: unknown): AuditProgressData {
+  const rec = assertRecord(raw, "audit progress");
+  const auditId = toSafeString(rec.auditId).trim();
+  const status = toSafeString(rec.status) as AuditRunStatus;
+  if (!auditId || !["running", "completed", "failed", "cancelled"].includes(status)) {
+    throw createInvalidResponseError("Invalid audit progress payload");
+  }
+  const stagesRaw = assertArray(rec.stages, "audit stages");
+  const logsRaw = assertArray(rec.logs, "audit logs");
+
+  return {
+    auditId,
+    target: toSafeString(rec.target, "—"),
+    status,
+    overallPercent: Math.min(100, toNonNegativeInt(rec.overallPercent, 0)),
+    elapsedLabel: toSafeString(rec.elapsedLabel, "00:00:00"),
+    markedCount: toNonNegativeInt(rec.markedCount, 0),
+    stages: stagesRaw.map((item) => {
+      const stage = assertRecord(item, "audit stage");
+      return {
+        label: toSafeString(stage.label),
+        labelAr: stage.labelAr !== undefined ? toSafeString(stage.labelAr) : undefined,
+        done: toBooleanFlag(stage.done, false),
+      };
+    }),
+    logs: logsRaw.map((item) => {
+      const entry = assertRecord(item, "audit log entry");
+      return {
+        time: toSafeString(entry.time),
+        message: toSafeString(entry.message),
+        messageAr: entry.messageAr !== undefined ? toSafeString(entry.messageAr) : undefined,
+      };
+    }),
+    reportId: rec.reportId !== undefined ? toSafeString(rec.reportId).trim() || undefined : undefined,
+  };
+}
+
+export function renderAuditProgress(data: AuditProgressData): void {
+  const lang = getLang();
+  const targetEl = byId("prog-target");
+  const badgeEl = byId("prog-badge");
+  const pipelineEl = byId("prog-pipeline");
+  const pctEl = byId("prog-overall-pct");
+  const barEl = byId<HTMLElement>("prog-overall-bar");
+  const elapsedEl = byId("prog-elapsed");
+  const markedEl = byId("prog-marked");
+  const logEl = byId("prog-log");
+  const reportBtn = byId<HTMLButtonElement>("prog-report-btn");
+
+  if (targetEl) targetEl.textContent = data.target;
+  if (badgeEl) {
+    badgeEl.className =
+      data.status === "completed"
+        ? "badge ok"
+        : data.status === "failed" || data.status === "cancelled"
+          ? "badge fail"
+          : "badge";
+    badgeEl.textContent =
+      data.status === "running"
+        ? t("st.progress")
+        : t(`st.${data.status}`);
+  }
+
+  if (pipelineEl) {
+    clearChildren(pipelineEl);
+    data.stages.forEach((stage) => {
+      const row = createEl("div", { className: stage.done ? "pipe" : "pipe wait" });
+      row.append(
+        createEl("span", { className: "n", text: stage.done ? "✓" : "·" }),
+        createEl("span", { text: lang === "ar" && stage.labelAr ? stage.labelAr : stage.label })
+      );
+      pipelineEl.appendChild(row);
+    });
+  }
+
+  if (pctEl) pctEl.textContent = `${data.overallPercent}%`;
+  if (barEl) barEl.style.width = `${data.overallPercent}%`;
+  if (elapsedEl) elapsedEl.textContent = data.elapsedLabel;
+  if (markedEl) markedEl.textContent = String(data.markedCount);
+
+  if (logEl) {
+    clearChildren(logEl);
+    data.logs.forEach((entry) => {
+      const row = createEl("div");
+      row.append(
+        createEl("em", { text: entry.time }),
+        createEl("span", { text: lang === "ar" && entry.messageAr ? entry.messageAr : entry.message })
+      );
+      logEl.appendChild(row);
+    });
+  }
+
+  if (reportBtn) {
+    reportBtn.disabled = data.status === "failed" || data.status === "cancelled";
+  }
+
+  if (data.status === "failed") {
+    setProgressError(t("prog.errorLoad"));
+  } else {
+    setProgressError("");
+  }
+}
+
+export async function loadAuditProgress(auditId: string): Promise<AuditProgressData | null> {
+  if (!auditProgressAdapter || !integrationService.isFeatureApiReady("uploads")) {
+    return null;
+  }
+
+  activeProgressController?.abort();
+  const controller = new AbortController();
+  activeProgressController = controller;
+
+  try {
+    const raw = await auditProgressAdapter.getAuditProgress(auditId, controller.signal);
+    if (controller.signal.aborted) return null;
+
+    const validated = validateAuditProgressData(raw);
+    renderAuditProgress(validated);
+    if (validated.status !== "running") {
+      stopAuditProgressPolling();
+    }
+    return validated;
+  } catch (error) {
+    if ((error as ApiClientError)?.isAborted) return null;
+    stopAuditProgressPolling();
+    setProgressError(t(mapApiErrorToI18nKey(error)));
+    return null;
+  }
+}
+
+export function startAuditProgressPolling(auditId: string): void {
+  stopAuditProgressPolling();
+  if (!auditProgressAdapter || !integrationService.isFeatureApiReady("uploads")) return;
+
+  activeAuditId = auditId;
+  void loadAuditProgress(auditId);
+
+  progressPollTimer = setInterval(() => {
+    if (!activeAuditId) {
+      stopAuditProgressPolling();
+      return;
+    }
+    void loadAuditProgress(activeAuditId);
+  }, AUDIT_PROGRESS_POLL_INTERVAL_MS);
 }
 
 export function syncScanLocale(): void {
@@ -462,6 +696,15 @@ export function initScanFeature(): void {
       }
     });
   });
+
+  if (!scanRouteListenerBound) {
+    scanRouteListenerBound = true;
+    onRouteChange((screen) => {
+      if (screen !== "progress") {
+        stopAuditProgressPolling();
+      }
+    });
+  }
 
   renderSelectedFiles();
   renderUploadProgress();

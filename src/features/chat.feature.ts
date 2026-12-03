@@ -1,6 +1,12 @@
 import type { SupportedLang } from "../core/config.ts";
 import { byId, clearChildren, createEl } from "../core/dom-helpers.ts";
 import { getLang, t } from "../core/i18n.ts";
+import {
+  assertArray,
+  assertRecord,
+  createInvalidResponseError,
+  toSafeString,
+} from "../core/transformers.ts";
 import { mapApiErrorToI18nKey, type ApiClientError } from "../services/api-client.ts";
 import type {
   ChatAdapter,
@@ -8,6 +14,7 @@ import type {
   ChatThreadSummary,
 } from "../services/contracts.ts";
 import { integrationService } from "../services/integration.service.ts";
+import { sessionService } from "../services/session.service.ts";
 
 export type ChatThreadId = string;
 
@@ -74,6 +81,7 @@ let isSending = false;
 let inFlightClientMsgId: string | null = null;
 let replyTimer: ReturnType<typeof setTimeout> | null = null;
 let messageSequence = 0;
+let chatListenersBound = false;
 
 function cloneInitialMessages(): Record<string, ChatMessageItem[]> {
   const copy: Record<string, ChatMessageItem[]> = {};
@@ -98,6 +106,44 @@ export function resetChatState(): void {
   isSending = false;
   inFlightClientMsgId = null;
   messageSequence = 0;
+}
+
+function validateThreadSummary(raw: unknown): ChatThreadSummary {
+  const rec = assertRecord(raw, "chat thread");
+  const id = toSafeString(rec.id).trim();
+  if (!id) {
+    throw createInvalidResponseError("Chat thread missing id");
+  }
+  return rec as unknown as ChatThreadSummary;
+}
+
+function validateChatMessage(raw: unknown): ChatMessageItem {
+  const rec = assertRecord(raw, "chat message");
+  const id = toSafeString(rec.id).trim();
+  const role = toSafeString(rec.role);
+  if (!id || (role !== "you" && role !== "ai")) {
+    throw createInvalidResponseError("Chat message missing valid id/role");
+  }
+  return rec as unknown as ChatMessageItem;
+}
+
+export async function loadChatThreads(): Promise<void> {
+  if (!chatAdapter || !integrationService.isFeatureApiReady("assistant")) {
+    return;
+  }
+  setChatError("");
+  try {
+    const rawList = await chatAdapter.listThreads();
+    const validated = assertArray(rawList, "chat threads").map(validateThreadSummary);
+    threads = validated;
+    if (threads.length > 0 && !threads.some((item) => item.id === activeThread)) {
+      activeThread = threads[0].id;
+    }
+    renderActiveThread();
+  } catch (error) {
+    if ((error as ApiClientError)?.isAborted) return;
+    setChatError(t(mapApiErrorToI18nKey(error)));
+  }
 }
 
 export function getChatThreads(): readonly ChatThreadSummary[] {
@@ -294,12 +340,18 @@ export async function createNewConversation(context?: {
   setChatError("");
 
   if (chatAdapter && integrationService.isFeatureApiReady("assistant")) {
-    const created = await chatAdapter.createThread(context);
-    threads = [created, ...threads];
-    threadStore[created.id] = [];
-    activeThread = created.id;
-    renderActiveThread();
-    return created;
+    try {
+      const createdRaw = await chatAdapter.createThread(context);
+      const created = validateThreadSummary(createdRaw);
+      threads = [created, ...threads];
+      threadStore[created.id] = [];
+      activeThread = created.id;
+      renderActiveThread();
+      return created;
+    } catch (error) {
+      setChatError(t(mapApiErrorToI18nKey(error)));
+      throw error;
+    }
   }
 
   messageSequence += 1;
@@ -335,7 +387,8 @@ export async function selectChatThread(threadId: ChatThreadId): Promise<void> {
 
   if (chatAdapter && integrationService.isFeatureApiReady("assistant")) {
     try {
-      threadStore[threadId] = await chatAdapter.getMessages(threadId);
+      const rawMessages = await chatAdapter.getMessages(threadId);
+      threadStore[threadId] = assertArray(rawMessages, "chat messages").map(validateChatMessage);
     } catch (error) {
       if (!(error as ApiClientError)?.isAborted) {
         setChatError(t(mapApiErrorToI18nKey(error)));
@@ -363,7 +416,7 @@ async function dispatchMessage(msg: ChatMessageItem): Promise<void> {
   if (chatAdapter && integrationService.isFeatureApiReady("assistant")) {
     const meta = threads.find((item) => item.id === activeThread);
     try {
-      const reply = await chatAdapter.sendMessage({
+      const rawReply = await chatAdapter.sendMessage({
         threadId: activeThread,
         content: msg.customText ?? "",
         clientMessageId: clientMsgId,
@@ -371,6 +424,7 @@ async function dispatchMessage(msg: ChatMessageItem): Promise<void> {
         reportId: meta?.reportId,
         findingId: meta?.findingId,
       });
+      const reply = validateChatMessage(rawReply);
       msg.status = "sent";
       isSending = false;
       inFlightClientMsgId = null;
@@ -494,6 +548,15 @@ export function initChatFeature(): void {
       }
     });
   });
+
+  if (!chatListenersBound) {
+    chatListenersBound = true;
+    sessionService.onSessionChange((state) => {
+      if (state.isAuthenticated) {
+        void loadChatThreads();
+      }
+    });
+  }
 
   renderActiveThread();
 }

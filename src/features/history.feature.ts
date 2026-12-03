@@ -1,5 +1,11 @@
 import { byId, clearChildren, createEl, qsa } from "../core/dom-helpers.ts";
 import { t } from "../core/i18n.ts";
+import {
+  assertArray,
+  assertRecord,
+  toBooleanFlag,
+  toNonNegativeInt,
+} from "../core/transformers.ts";
 import { mapApiErrorToI18nKey, type ApiClientError } from "../services/api-client.ts";
 import type { HistoryAdapter, HistoryAuditRow, HistorySummaryResponse } from "../services/contracts.ts";
 import { integrationService } from "../services/integration.service.ts";
@@ -65,6 +71,7 @@ let currentPage = 1;
 let hasMore = false;
 let loadState: HistoryLoadState = "ready";
 let historyError = "";
+let historyListenersBound = false;
 let currentSummary: HistorySummaryResponse = {
   ...LOCAL_DEMO_HISTORY,
   items: LOCAL_DEMO_HISTORY.items.map((row) => ({ ...row })),
@@ -199,11 +206,25 @@ export async function loadHistory(page = 1, append = false): Promise<void> {
       page,
       limit: 20,
     });
-    currentPage = resp.page;
-    hasMore = resp.hasMore;
-    currentSummary = append
-      ? { ...resp, items: [...currentSummary.items, ...resp.items] }
-      : resp;
+    const rec = assertRecord(resp, "history response");
+    const rawItems = assertArray(rec.items, "history items");
+    rawItems.forEach((row) => {
+      assertRecord(row, "history row");
+    });
+
+    const typedItems = rawItems as HistoryAuditRow[];
+    currentPage = toNonNegativeInt(rec.page, page);
+    hasMore = toBooleanFlag(rec.hasMore, false);
+    const normalizedResp: HistorySummaryResponse = {
+      items: append ? [...currentSummary.items, ...typedItems] : typedItems,
+      page: currentPage,
+      hasMore,
+      totalScans: toNonNegativeInt(rec.totalScans, typedItems.length),
+      thisMonth: toNonNegativeInt(rec.thisMonth, 0),
+      completedCount: toNonNegativeInt(rec.completedCount, 0),
+      failedCount: toNonNegativeInt(rec.failedCount, 0),
+    };
+    currentSummary = normalizedResp;
     loadState = "ready";
     historyError = "";
     renderHistorySummary();
@@ -248,11 +269,14 @@ export function initHistoryFeature(): void {
     void loadHistory(1, false);
   });
 
-  sessionService.onSessionChange((state) => {
-    if (state.isAuthenticated) {
-      void loadHistory(1, false);
-    }
-  });
+  if (!historyListenersBound) {
+    historyListenersBound = true;
+    sessionService.onSessionChange((state) => {
+      if (state.isAuthenticated) {
+        void loadHistory(1, false);
+      }
+    });
+  }
 
   renderHistorySummary();
 }

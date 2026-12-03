@@ -2,6 +2,7 @@ import { byId, clearChildren, createEl, qs, qsa } from "../core/dom-helpers.ts";
 import { getLang, t } from "../core/i18n.ts";
 import { show } from "../core/router.ts";
 import {
+  assertRecord,
   calculateSeverityDistribution,
   toBooleanFlag,
   toNonNegativeInt,
@@ -55,34 +56,48 @@ let currentDashData: DashboardSummaryData = LOCAL_DEMO_DASHBOARD;
 let currentDashState: DashboardPreviewState = "ready";
 let dashErrorText = "";
 let activeDashController: AbortController | null = null;
+let dashListenersBound = false;
 
 export function setDashboardAdapter(adapter: DashboardAdapter | null): void {
   dashboardAdapter = adapter;
 }
 
-export function transformDashboardSummary(raw: Partial<DashboardSummaryData>): DashboardSummaryData {
+export function resetDashboardState(): void {
+  activeDashController?.abort();
+  activeDashController = null;
+  currentDashData = LOCAL_DEMO_DASHBOARD;
+  currentDashState = "ready";
+  dashErrorText = "";
+}
+
+export function transformDashboardSummary(raw: Partial<DashboardSummaryData> | unknown): DashboardSummaryData {
+  const obj = assertRecord(raw, "dashboard summary");
+  const rawCounts = obj.severityCounts && typeof obj.severityCounts === "object" ? (obj.severityCounts as Record<string, unknown>) : {};
   const counts = {
-    critical: toNonNegativeInt(raw.severityCounts?.critical ?? raw.criticalFindings),
-    high: toNonNegativeInt(raw.severityCounts?.high),
-    medium: toNonNegativeInt(raw.severityCounts?.medium),
-    low: toNonNegativeInt(raw.severityCounts?.low),
+    critical: toNonNegativeInt(rawCounts.critical ?? obj.criticalFindings),
+    high: toNonNegativeInt(rawCounts.high),
+    medium: toNonNegativeInt(rawCounts.medium),
+    low: toNonNegativeInt(rawCounts.low),
   };
 
   return {
-    isLocalDemo: toBooleanFlag(raw.isLocalDemo, false),
-    totalScans: toNonNegativeInt(raw.totalScans),
-    completedScans: toNonNegativeInt(raw.completedScans),
-    openFindings: toNonNegativeInt(raw.openFindings ?? counts.critical + counts.high + counts.medium + counts.low),
-    criticalFindings: toNonNegativeInt(raw.criticalFindings ?? counts.critical),
+    isLocalDemo: toBooleanFlag(obj.isLocalDemo, false),
+    totalScans: toNonNegativeInt(obj.totalScans),
+    completedScans: toNonNegativeInt(obj.completedScans),
+    openFindings: toNonNegativeInt(obj.openFindings ?? counts.critical + counts.high + counts.medium + counts.low),
+    criticalFindings: toNonNegativeInt(obj.criticalFindings ?? counts.critical),
     severityCounts: counts,
-    activityPoints: Array.isArray(raw.activityPoints)
-      ? raw.activityPoints.map((pt) => ({
-          dateLabel: toSafeString(pt.dateLabel),
-          count: toNonNegativeInt(pt.count),
-        }))
+    activityPoints: Array.isArray(obj.activityPoints)
+      ? obj.activityPoints.map((pt) => {
+          const point = assertRecord(pt, "activity point");
+          return {
+            dateLabel: toSafeString(point.dateLabel),
+            count: toNonNegativeInt(point.count),
+          };
+        })
       : [],
-    recentScans: Array.isArray(raw.recentScans) ? raw.recentScans : [],
-    recentReports: Array.isArray(raw.recentReports) ? raw.recentReports : [],
+    recentScans: Array.isArray(obj.recentScans) ? (obj.recentScans as DashboardSummaryData["recentScans"]) : [],
+    recentReports: Array.isArray(obj.recentReports) ? (obj.recentReports as DashboardSummaryData["recentReports"]) : [],
   };
 }
 
@@ -108,16 +123,6 @@ function applyDashboardSearchFilter(rawQuery: string): void {
   });
   const reportsEmpty = byId("dash-reports-empty");
   if (reportsEmpty) reportsEmpty.hidden = visibleReports > 0;
-
-  const historyRows = qsa<HTMLTableRowElement>("#history-table-body tr");
-  let visibleHistory = 0;
-  historyRows.forEach((row) => {
-    const match = !query || (row.textContent ?? "").toLowerCase().includes(query);
-    row.hidden = !match;
-    if (match) visibleHistory += 1;
-  });
-  const historyEmpty = byId("history-empty");
-  if (historyEmpty) historyEmpty.hidden = visibleHistory > 0;
 }
 
 export function renderDashboardData(data: DashboardSummaryData): void {
@@ -370,22 +375,25 @@ export function initDashboardFeature(): void {
     circle.addEventListener("blur", hideChartTooltip);
   });
 
-  document.addEventListener("keydown", (event) => {
-    if (event.key !== "Enter" && event.key !== " ") return;
-    const target = event.target as HTMLElement | null;
-    if (!target) return;
-    const clickable = target.closest<HTMLElement>("tr.clickable[data-go], .auth-logo-cluster[data-go]");
-    if (!clickable?.dataset.go) return;
-    event.preventDefault();
-    clickable.click();
-    show(clickable.dataset.go);
-  });
+  if (!dashListenersBound) {
+    dashListenersBound = true;
+    document.addEventListener("keydown", (event) => {
+      if (event.key !== "Enter" && event.key !== " ") return;
+      const target = event.target as HTMLElement | null;
+      if (!target) return;
+      const clickable = target.closest<HTMLElement>("tr.clickable[data-go], .auth-logo-cluster[data-go]");
+      if (!clickable?.dataset.go) return;
+      event.preventDefault();
+      clickable.click();
+      show(clickable.dataset.go);
+    });
 
-  sessionService.onSessionChange((state) => {
-    if (state.isAuthenticated) {
-      void loadDashboard();
-    }
-  });
+    sessionService.onSessionChange((state) => {
+      if (state.isAuthenticated) {
+        void loadDashboard();
+      }
+    });
+  }
 
   renderDashboardData(LOCAL_DEMO_DASHBOARD);
   setDashboardState("ready");

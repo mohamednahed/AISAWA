@@ -1,6 +1,7 @@
 import type { SupportedLang } from "../core/config.ts";
 import type { NormalizedSeverity, SeverityCounts } from "../core/transformers.ts";
 import type { ApiDownloadResult } from "./api-client.ts";
+import type { FrontendUserSummary } from "./session.service.ts";
 
 /**
  * Shared frontend TypeScript integration interfaces for Phase 4.
@@ -270,4 +271,47 @@ export interface SettingsAdapter {
   getProfile(signal?: AbortSignal): Promise<UserProfileData & NotificationPrefsData>;
   updateProfile(payload: { name: string; email: string }): Promise<UserProfileData>;
   updateNotificationPrefs(payload: NotificationPrefsData): Promise<NotificationPrefsData>;
+}
+
+export interface AuthAdapter {
+  login(payload: { email: string; password: string; rememberMe?: boolean }): Promise<FrontendUserSummary>;
+  signup(payload: {
+    name: string;
+    email: string;
+    password: string;
+  }): Promise<{ user: FrontendUserSummary | null; requiresVerification?: boolean }>;
+  getCurrentSession?(signal?: AbortSignal): Promise<FrontendUserSummary | null>;
+  logout?(): Promise<void>;
+  requestPasswordReset?(email: string): Promise<void>;
+}
+
+export type AuditRunStatus = "running" | "completed" | "failed" | "cancelled";
+
+export interface AuditProgressStage {
+  label: string;
+  labelAr?: string;
+  done: boolean;
+}
+
+export interface AuditProgressLogEntry {
+  time: string;
+  message: string;
+  messageAr?: string;
+}
+
+export interface AuditProgressData {
+  auditId: string;
+  target: string;
+  status: AuditRunStatus;
+  overallPercent: number;
+  elapsedLabel: string;
+  markedCount: number;
+  stages: AuditProgressStage[];
+  logs: AuditProgressLogEntry[];
+  reportId?: string;
+}
+
+export interface AuditProgressAdapter {
+  getAuditProgress(auditId: string, signal?: AbortSignal): Promise<AuditProgressData>;
+  cancelAudit?(auditId: string): Promise<void>;
 }

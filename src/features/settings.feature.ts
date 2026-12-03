@@ -1,14 +1,21 @@
 import { byId, qs, showToast } from "../core/dom-helpers.ts";
 import { t } from "../core/i18n.ts";
+import { assertRecord, toBooleanFlag, toSafeString } from "../core/transformers.ts";
 import { mapApiErrorToI18nKey } from "../services/api-client.ts";
 import type { SettingsAdapter } from "../services/contracts.ts";
 import { integrationService } from "../services/integration.service.ts";
 import { sessionService } from "../services/session.service.ts";
 
 let settingsAdapter: SettingsAdapter | null = null;
+let settingsListenersBound = false;
 
 export function setSettingsAdapter(adapter: SettingsAdapter | null): void {
   settingsAdapter = adapter;
+}
+
+export function resetSettingsState(): void {
+  setSettingsFeedback("");
+  syncProfileFromSession();
 }
 
 function setSettingsFeedback(message = "", isError = false): void {
@@ -52,7 +59,13 @@ export async function loadSettingsProfile(): Promise<void> {
   }
 
   try {
-    const profile = await settingsAdapter.getProfile();
+    const raw = await settingsAdapter.getProfile();
+    const rec = assertRecord(raw, "settings profile");
+    const name = toSafeString(rec.name).trim();
+    const email = toSafeString(rec.email).trim();
+    const emailOnScanFinish = toBooleanFlag(rec.emailOnScanFinish, false);
+    const emailOnCritical = toBooleanFlag(rec.emailOnCritical, false);
+
     const displayStrong = qs<HTMLElement>("[data-screen='settings'] .profile-row strong");
     const displayMail = qs<HTMLElement>("[data-screen='settings'] .profile-row .mail");
     const nameInput = byId<HTMLInputElement>("set-name");
@@ -60,12 +73,12 @@ export async function loadSettingsProfile(): Promise<void> {
     const mailScan = byId<HTMLInputElement>("set-mail-scan");
     const mailCrit = byId<HTMLInputElement>("set-mail-crit");
 
-    if (displayStrong) displayStrong.textContent = profile.name;
-    if (displayMail) displayMail.textContent = profile.email;
-    if (nameInput) nameInput.value = profile.name;
-    if (emailInput) emailInput.value = profile.email;
-    if (mailScan) mailScan.checked = profile.emailOnScanFinish;
-    if (mailCrit) mailCrit.checked = profile.emailOnCritical;
+    if (displayStrong && name) displayStrong.textContent = name;
+    if (displayMail && email) displayMail.textContent = email;
+    if (nameInput && name) nameInput.value = name;
+    if (emailInput && email) emailInput.value = email;
+    if (mailScan) mailScan.checked = emailOnScanFinish;
+    if (mailCrit) mailCrit.checked = emailOnCritical;
     setSettingsFeedback("");
   } catch (error) {
     setSettingsFeedback(t(mapApiErrorToI18nKey(error)), true);
@@ -85,11 +98,14 @@ export function initSettingsFeature(): void {
 
     void settingsAdapter
       .updateProfile({ name, email })
-      .then((updated) => {
+      .then((rawUpdated) => {
+        const updated = assertRecord(rawUpdated, "updated profile");
+        const nextName = toSafeString(updated.name, name);
+        const nextEmail = toSafeString(updated.email, email);
         const displayStrong = qs<HTMLElement>("[data-screen='settings'] .profile-row strong");
         const displayMail = qs<HTMLElement>("[data-screen='settings'] .profile-row .mail");
-        if (displayStrong) displayStrong.textContent = updated.name;
-        if (displayMail) displayMail.textContent = updated.email;
+        if (displayStrong) displayStrong.textContent = nextName;
+        if (displayMail) displayMail.textContent = nextEmail;
         setSettingsFeedback("", false);
       })
       .catch((error) => {
@@ -108,7 +124,8 @@ export function initSettingsFeature(): void {
 
     void settingsAdapter
       .updateNotificationPrefs({ emailOnScanFinish, emailOnCritical })
-      .then(() => {
+      .then((rawPrefs) => {
+        assertRecord(rawPrefs, "notification prefs");
         setSettingsFeedback("", false);
       })
       .catch((error) => {
@@ -124,13 +141,16 @@ export function initSettingsFeature(): void {
     handlePrefChange(event.target as HTMLInputElement);
   });
 
-  sessionService.onSessionChange((state) => {
-    if (state.isAuthenticated) {
-      void loadSettingsProfile();
-    } else {
-      syncProfileFromSession();
-    }
-  });
+  if (!settingsListenersBound) {
+    settingsListenersBound = true;
+    sessionService.onSessionChange((state) => {
+      if (state.isAuthenticated) {
+        void loadSettingsProfile();
+      } else {
+        syncProfileFromSession();
+      }
+    });
+  }
 
   syncProfileFromSession();
 }

@@ -1,24 +1,42 @@
 import { byId } from "../core/dom-helpers.ts";
 import { getLang, setLang } from "../core/i18n.ts";
 import { show } from "../core/router.ts";
-import { closeForgotModal, initAuthFeature, openForgotModal, togglePasswordVisibility } from "./auth.feature.ts";
-import { fillChatPrompt, initChatFeature, selectChatThread } from "./chat.feature.ts";
-import { initDashboardFeature } from "./dashboard.feature.ts";
-import { initHistoryFeature } from "./history.feature.ts";
-import { initNotificationsFeature } from "./notifications.feature.ts";
-import { getActiveFindingId, initReportFeature } from "./report.feature.ts";
-import { initScanFeature } from "./scan.feature.ts";
-import { initSettingsFeature } from "./settings.feature.ts";
+import {
+  closeForgotModal,
+  initAuthFeature,
+  openForgotModal,
+  resetAuthState,
+  togglePasswordVisibility,
+  verifyInitialSession,
+} from "./auth.feature.ts";
+import { fillChatPrompt, initChatFeature, resetChatState, selectChatThread } from "./chat.feature.ts";
+import { initDashboardFeature, resetDashboardState } from "./dashboard.feature.ts";
+import { initHistoryFeature, resetHistoryState } from "./history.feature.ts";
+import { initNotificationsFeature, resetNotificationsDemoState } from "./notifications.feature.ts";
+import { getActiveFindingId, initReportFeature, resetReportState } from "./report.feature.ts";
+import { initScanFeature, resetScanState } from "./scan.feature.ts";
+import { initSettingsFeature, resetSettingsState } from "./settings.feature.ts";
 import { initThemeFeature, toggleTheme } from "./theme.feature.ts";
 
 let featuresInitialized = false;
+
+export function resetAllUserStores(): void {
+  resetAuthState();
+  resetDashboardState();
+  resetNotificationsDemoState();
+  resetChatState();
+  resetScanState();
+  resetReportState();
+  resetHistoryState();
+  resetSettingsState();
+}
 
 export function initFeatures(): void {
   if (featuresInitialized) return;
   featuresInitialized = true;
 
   initThemeFeature();
-  initAuthFeature();
+  initAuthFeature(resetAllUserStores);
   initDashboardFeature();
   initReportFeature();
   initNotificationsFeature();
@@ -96,6 +114,7 @@ export function initFeatures(): void {
   });
 }
 
+export { verifyInitialSession };
 export { syncChatLocale } from "./chat.feature.ts";
 export { syncDashboardLocale } from "./dashboard.feature.ts";
 export { syncHistoryLocale } from "./history.feature.ts";

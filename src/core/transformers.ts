@@ -1,3 +1,4 @@
+import { ApiClientError } from "../services/api-client.ts";
 import type { SupportedLang } from "./config.ts";
 
 export type NormalizedSeverity = "critical" | "high" | "medium" | "low";
@@ -17,6 +18,28 @@ export interface SeverityDistributionResult {
     b: string;
     c: string;
   };
+}
+
+export function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+export function createInvalidResponseError(reason: string): ApiClientError {
+  return new ApiClientError(reason, 0, null, "INVALID_RESPONSE");
+}
+
+export function assertRecord(value: unknown, context: string): Record<string, unknown> {
+  if (!isRecord(value)) {
+    throw createInvalidResponseError(`Unexpected response structure for ${context}`);
+  }
+  return value;
+}
+
+export function assertArray(value: unknown, context: string): unknown[] {
+  if (!Array.isArray(value)) {
+    throw createInvalidResponseError(`Expected array response for ${context}`);
+  }
+  return value;
 }
 
 export function toSafeString(value: unknown, fallback = ""): string {

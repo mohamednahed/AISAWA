@@ -1091,14 +1091,15 @@ cursor.execute(query, (username,))</code>
               <h1 data-i18n="prog.title">Scan progress</h1>
               <span class="demo-pill" data-i18n="demo.progressHint">Sample progress preview · Real-time scanning backend not connected</span>
             </div>
-            <p>api.example.com</p>
+            <p id="prog-target">api.example.com</p>
           </div>
-          <span class="badge" data-i18n="st.progress">In progress</span>
+          <span class="badge" id="prog-badge" data-i18n="st.progress">In progress</span>
         </div>
+        <div class="scan-error-box" id="prog-error-box" role="alert" hidden></div>
         <div class="split">
           <section class="panel">
             <h2 data-i18n="prog.stages">Stages</h2>
-            <div class="pipeline">
+            <div class="pipeline" id="prog-pipeline">
               <div class="pipe"><span class="n">✓</span><span data-i18n="stage.1">Input validation</span></div>
               <div class="pipe"><span class="n">✓</span><span data-i18n="stage.2">Target preparation</span></div>
               <div class="pipe"><span class="n">✓</span><span data-i18n="stage.3">Security scanning</span></div>
@@ -1110,25 +1111,25 @@ cursor.execute(query, (username,))</code>
           </section>
           <div class="stack">
             <section class="panel">
-              <div class="progress-top"><h2 data-i18n="prog.overall">Overall</h2><b>68%</b></div>
-              <div class="bar" aria-hidden="true"><span></span></div>
+              <div class="progress-top"><h2 data-i18n="prog.overall">Overall</h2><b id="prog-overall-pct">68%</b></div>
+              <div class="bar" aria-hidden="true"><span id="prog-overall-bar"></span></div>
             </section>
             <section class="panel meters">
-              <div class="meter"><span data-i18n="prog.elapsed">Elapsed</span><strong>00:14:12</strong></div>
-              <div class="meter"><span data-i18n="prog.marked">Marked</span><strong>12</strong></div>
+              <div class="meter"><span data-i18n="prog.elapsed">Elapsed</span><strong id="prog-elapsed">00:14:12</strong></div>
+              <div class="meter"><span data-i18n="prog.marked">Marked</span><strong id="prog-marked">12</strong></div>
             </section>
           </div>
         </div>
         <section class="panel">
           <h2 data-i18n="log.title">Event log</h2>
-          <div class="log">
+          <div class="log" id="prog-log">
             <div><em>10:42:01</em><span data-i18n="log.1">Scan accepted for api.example.com</span></div>
             <div><em>10:42:18</em><span data-i18n="log.2">Files queued for static review</span></div>
             <div><em>10:43:02</em><span data-i18n="log.3">A passage was marked for explanation</span></div>
             <div><em>10:43:40</em><span data-i18n="log.4">Explanation is waiting</span></div>
             <div><em>10:44:05</em><span data-i18n="log.5">Report is not ready</span></div>
           </div>
-          <div style="margin-top:14px"><button class="btn ghost" type="button" data-go="report" data-i18n="prog.reportBtn">Show the report</button></div>
+          <div style="margin-top:14px"><button class="btn ghost" type="button" id="prog-report-btn" data-go="report" data-i18n="prog.reportBtn">Show the report</button></div>
         </section>
       </section>
 

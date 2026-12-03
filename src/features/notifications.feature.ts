@@ -2,6 +2,12 @@ import { byId, clearChildren, createEl, qs, qsa } from "../core/dom-helpers.ts";
 import { getLang, t } from "../core/i18n.ts";
 import { show } from "../core/router.ts";
 import {
+  assertArray,
+  assertRecord,
+  toBooleanFlag,
+  toNonNegativeInt,
+} from "../core/transformers.ts";
+import {
   mapApiErrorToI18nKey,
   type ApiClientError,
 } from "../services/api-client.ts";
@@ -511,10 +517,17 @@ export async function loadNotifications(page = 1, append = false): Promise<void>
     });
     if (controller.signal.aborted) return;
 
-    currentPage = response.page;
-    hasMorePages = response.hasMore;
-    serverUnreadOverride = response.unreadCount;
-    notificationsStore = append ? [...notificationsStore, ...response.items] : response.items;
+    const record = assertRecord(response, "notifications response");
+    const rawItems = assertArray(record.items, "notifications items");
+    rawItems.forEach((item) => {
+      assertRecord(item, "notification item");
+    });
+
+    const typedItems = rawItems as NotificationItem[];
+    currentPage = toNonNegativeInt(record.page, page);
+    hasMorePages = toBooleanFlag(record.hasMore, false);
+    serverUnreadOverride = toNonNegativeInt(record.unreadCount, 0);
+    notificationsStore = append ? [...notificationsStore, ...typedItems] : typedItems;
     listStatus = "ready";
     errorMessage = "";
     updateNotificationStats();

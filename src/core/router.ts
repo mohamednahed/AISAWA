@@ -2,8 +2,11 @@ import { APP_SCREENS, NAV_PARENT_MAP, PUBLIC_SCREENS, SCREEN_TITLES, type Screen
 import { byId, qs, qsa } from "./dom-helpers.ts";
 import { t } from "./i18n.ts";
 import { apiClient } from "../services/api-client.ts";
+import { integrationService } from "../services/integration.service.ts";
+import { sessionService } from "../services/session.service.ts";
 
 let routerInitialized = false;
+const routeChangeListeners = new Set<(screen: ScreenId) => void>();
 
 export function isValidScreen(view: string): view is ScreenId {
   return APP_SCREENS.has(view as ScreenId) || PUBLIC_SCREENS.has(view as ScreenId);
@@ -12,6 +15,13 @@ export function isValidScreen(view: string): view is ScreenId {
 export function getCurrentScreen(): ScreenId {
   const hashView = window.location.hash.slice(1);
   return isValidScreen(hashView) ? hashView : "landing";
+}
+
+export function onRouteChange(listener: (screen: ScreenId) => void): () => void {
+  routeChangeListeners.add(listener);
+  return () => {
+    routeChangeListeners.delete(listener);
+  };
 }
 
 export function closeSidebar(): void {
@@ -24,9 +34,21 @@ export function toggleSidebar(): void {
   byId("menuBtn")?.setAttribute("aria-expanded", isOpen ? "true" : "false");
 }
 
+export function resolveAuthorizedScreen(requested: ScreenId): ScreenId {
+  if (
+    APP_SCREENS.has(requested) &&
+    integrationService.isFeatureApiReady("auth") &&
+    !sessionService.getState().isAuthenticated
+  ) {
+    return "login";
+  }
+  return requested;
+}
+
 export function show(view: string): void {
   apiClient.cancelAll();
-  const target: ScreenId = isValidScreen(view) ? view : "landing";
+  const requested: ScreenId = isValidScreen(view) ? view : "landing";
+  const target: ScreenId = resolveAuthorizedScreen(requested);
 
   qsa<HTMLElement>("[data-screen]").forEach((el) => {
     el.hidden = el.dataset.screen !== target;
@@ -51,6 +73,7 @@ export function show(view: string): void {
 
   closeSidebar();
   window.scrollTo(0, 0);
+  routeChangeListeners.forEach((listener) => listener(target));
 }
 
 export function initRouter(): void {

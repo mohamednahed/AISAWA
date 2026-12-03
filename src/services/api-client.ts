@@ -10,6 +10,7 @@ export type ApiErrorCode =
   | "ABORTED"
   | "NETWORK_ERROR"
   | "PARSE_ERROR"
+  | "INVALID_RESPONSE"
   | "UNCONFIGURED";
 
 export interface ApiClientConfig {
@@ -88,10 +89,20 @@ export function mapApiErrorToI18nKey(error: unknown): string {
     if (error.code === "UNCONFIGURED") return "err.pendingContract";
     if (error.code === "TIMEOUT") return "err.timeout";
     if (error.code === "ABORTED") return "err.aborted";
+    if (error.code === "PARSE_ERROR") return "err.invalidJson";
+    if (error.code === "INVALID_RESPONSE") return "err.unexpectedResponse";
+    if (error.status === 400) return "err.badRequest";
+    if (error.status === 401) return "err.sessionExpired";
+    if (error.status === 403) return "err.forbidden";
+    if (error.status === 404) return "err.notFound";
+    if (error.status === 409) return "err.conflict";
+    if (error.status === 413) return "err.payloadTooLarge";
+    if (error.status === 422) return "err.validation";
+    if (error.status === 429) return "err.rateLimited";
     if (error.status >= 500) return "err.server";
-    if (error.status === 0) return "err.network";
+    if (error.status === 0 || error.code === "NETWORK_ERROR") return "err.network";
   }
-  return "ui.errorTitle";
+  return "err.unexpected";
 }
 
 function parseRawHeaders(raw: string): Headers {
@@ -267,12 +278,22 @@ export class ApiClient {
         const contentType = respHeaders.get("content-type") ?? "";
         let payload: unknown = xhr.response;
 
-        if (xhr.responseType === "" || xhr.responseType === "text") {
+        if (!xhr.responseType || xhr.responseType === "text") {
           const text = xhr.responseText ?? "";
           if (options.responseType === "json" || contentType.includes("application/json")) {
-            try {
-              payload = text ? JSON.parse(text) : null;
-            } catch {
+            if (text) {
+              try {
+                payload = JSON.parse(text);
+              } catch (parseErr) {
+                if (xhr.status >= 200 && xhr.status < 300) {
+                  const err = new ApiClientError("Invalid JSON response", xhr.status, parseErr, "PARSE_ERROR");
+                  this.emitError(err);
+                  reject(err);
+                  return;
+                }
+                payload = text;
+              }
+            } else {
               payload = null;
             }
           } else {
@@ -312,6 +333,12 @@ export class ApiClient {
   async request<T = unknown>(path: string, options: ApiRequestOptions = {}): Promise<ApiResponse<T>> {
     if (options.signal?.aborted) {
       const err = new ApiClientError("Request cancelled", 0, null, "ABORTED");
+      this.emitError(err);
+      throw err;
+    }
+
+    if (!this.baseUrl && !/^https?:\/\//i.test(path)) {
+      const err = new ApiClientError("Backend API base URL is not configured.", 0, { path }, "UNCONFIGURED");
       this.emitError(err);
       throw err;
     }

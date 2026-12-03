@@ -1,7 +1,13 @@
 import type { SupportedLang } from "../core/config.ts";
 import { byId, clearChildren, createEl, qsa, showToast } from "../core/dom-helpers.ts";
 import { getLang, t } from "../core/i18n.ts";
-import { calculateSeverityDistribution, type NormalizedSeverity } from "../core/transformers.ts";
+import {
+  assertArray,
+  assertRecord,
+  calculateSeverityDistribution,
+  toSafeString,
+  type NormalizedSeverity,
+} from "../core/transformers.ts";
 import { mapApiErrorToI18nKey, type ApiClientError } from "../services/api-client.ts";
 import type {
   AuditFindingRecord,
@@ -150,6 +156,7 @@ let currentReport: AuditReportSummary = LOCAL_DEMO_REPORT;
 let activeFindingId: FindingId = "sqli";
 let activeSeverityFilter: "all" | FindingSeverity = "all";
 let isPdfDownloading = false;
+let reportListenersBound = false;
 
 export function setReportsAdapter(adapter: ReportsAdapter | null): void {
   reportsAdapter = adapter;
@@ -340,6 +347,14 @@ export async function loadReport(reportId: string): Promise<void> {
   setReportError("");
   try {
     const data = await reportsAdapter.getReport(reportId);
+    const rec = assertRecord(data, "audit report");
+    const findings = assertArray(rec.findings, "report findings");
+    findings.forEach((item) => {
+      const f = assertRecord(item, "finding record");
+      if (!toSafeString(f.id).trim()) {
+        throw assertRecord(null, "finding id");
+      }
+    });
     renderReportSummary(data);
     if (data.findings.length > 0) {
       renderVulnerabilityDetail(data.findings[0].id);
@@ -456,12 +471,15 @@ export function initReportFeature(): void {
     applyReportSeverityFilter("all");
   });
 
-  document.addEventListener("click", (event) => {
-    const target = event.target as HTMLElement | null;
-    const trigger = target?.closest<HTMLElement>("[data-finding]");
-    if (!trigger?.dataset.finding) return;
-    renderVulnerabilityDetail(trigger.dataset.finding);
-  });
+  if (!reportListenersBound) {
+    reportListenersBound = true;
+    document.addEventListener("click", (event) => {
+      const target = event.target as HTMLElement | null;
+      const trigger = target?.closest<HTMLElement>("[data-finding]");
+      if (!trigger?.dataset.finding) return;
+      renderVulnerabilityDetail(trigger.dataset.finding);
+    });
+  }
 
   byId("vuln-copy-fix")?.addEventListener("click", () => {
     void copySafeSnippet();
